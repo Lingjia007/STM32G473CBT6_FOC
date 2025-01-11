@@ -1,0 +1,15 @@
+stm32g473cbt6_foc\foc_smo.o: other_file\foc\foc_smo.c
+stm32g473cbt6_foc\foc_smo.o: other_file\foc\foc_smo.h
+stm32g473cbt6_foc\foc_smo.o: other_file\foc\foc_type.h
+stm32g473cbt6_foc\foc_smo.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
+stm32g473cbt6_foc\foc_smo.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdbool.h
+stm32g473cbt6_foc\foc_smo.o: other_file\foc\foc_filter.h
+stm32g473cbt6_foc\foc_smo.o: ./other_file/dsp_m4/Include/arm_math.h
+stm32g473cbt6_foc\foc_smo.o: ../Drivers/CMSIS/Include/cmsis_compiler.h
+stm32g473cbt6_foc\foc_smo.o: ../Drivers/CMSIS/Include/cmsis_armcc.h
+stm32g473cbt6_foc\foc_smo.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
+stm32g473cbt6_foc\foc_smo.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\math.h
+stm32g473cbt6_foc\foc_smo.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\float.h
+stm32g473cbt6_foc\foc_smo.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\limits.h
+stm32g473cbt6_foc\foc_smo.o: other_file\foc\foc_math.h
+stm32g473cbt6_foc\foc_smo.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h
