@@ -103,7 +103,7 @@ void CC6920SO_Init(void)
 
 #endif
 
-#if 0
+#if 1
 /* 20A电流换算 通道顺序UVW
 
     VOUT = VCC/ 2 +0.100 × IP(A)
@@ -128,7 +128,7 @@ float CC6920SO_CalcCur(uint8_t ch, uint32_t adVal)
 }
 #endif
 
-#if 1
+#if 0
 /* 40A电流换算 通道顺序UVW
 
     VOUT = VCC/ 2 +0.05 × IP(A)
