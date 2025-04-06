@@ -63,6 +63,8 @@ void Error_Handler(void);
 #define HALL_V_GPIO_Port GPIOA
 #define HALL_W_Pin GPIO_PIN_2
 #define HALL_W_GPIO_Port GPIOA
+#define ADC_VBUS_Pin GPIO_PIN_3
+#define ADC_VBUS_GPIO_Port GPIOA
 #define LED0_Pin GPIO_PIN_4
 #define LED0_GPIO_Port GPIOA
 #define AMP_IV_Pin GPIO_PIN_5

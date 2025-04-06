@@ -22,12 +22,14 @@
 #include <stdio.h>
 
 
-
-/*
-hall_freq   :霍尔所使用的定时器的频率
-foc_freq    :FOC运行的频率
-pole_pairs  :极对数
-*/
+/**
+ * @brief 霍尔所使用的定时器的频率
+ * 
+ * @param foc_hall 
+ * @param hall_freq 霍尔所使用的定时器的频率
+ * @param foc_freq FOC运行的频率
+ * @param pole_pairs 极对数
+ */
 void FOC_HALL_Init(FOC_HALL_t *foc_hall, uint32_t hall_freq, uint32_t foc_freq, uint32_t pole_pairs)
 {
     foc_hall->hall_freq = hall_freq;  
@@ -111,7 +113,12 @@ void FOC_HALL_Init(FOC_HALL_t *foc_hall, uint32_t hall_freq, uint32_t foc_freq, 
 
 }
 
-/*霍尔电角度计算*/
+/**
+ * @brief 霍尔电角度计算
+ * 
+ * @param foc_hall 
+ * @return float 返回电角度
+ */
 float FOC_HALL_Angle_Calc(FOC_HALL_t *foc_hall)
 {
     /*一个foc周期内加一次*/
@@ -137,14 +144,22 @@ float FOC_HALL_Angle_Calc(FOC_HALL_t *foc_hall)
     return foc_hall->speed.ElAngle;
 }
 
-/*霍尔速度计算*/
+/**
+ * @brief 霍尔速度计算
+ * 
+ * @param foc_hall 
+ */
 void FOC_Hall_Speed_Calc(FOC_HALL_t *foc_hall)
 {
     /*速度已经进行过滑动滤波*/
     foc_hall->speed.AvrMecSpeed = foc_hall->AvrElSpeed*60.0f / _2PI / foc_hall->speed.pole_pairs *foc_hall->speed.dir;
 }
 
-/*霍尔参数调试*/
+/**
+ * @brief 霍尔参数调试
+ * 
+ * @param foc_hall 
+ */
 static void Hall_Parameter_Debug(FOC_HALL_t *foc_hall)
 {
 #if HALL_DEBUG
@@ -155,7 +170,13 @@ static void Hall_Parameter_Debug(FOC_HALL_t *foc_hall)
 #endif
 }
 
-/*霍尔参数计算*/
+
+/**
+ * @brief 霍尔参数计算
+ * 
+ * @param foc_hall 
+ * @param hHighSpeedCapture 捕获值
+ */
 static void Hall_Parameter_Calculate(FOC_HALL_t *foc_hall, float hHighSpeedCapture)
 {
 #if HALL_DEBUG
@@ -198,7 +219,12 @@ static void Hall_Parameter_Calculate(FOC_HALL_t *foc_hall, float hHighSpeedCaptu
 #endif
 }
 
-/*扇区补偿系数计算 计算每个霍尔扇区周期类的偏差, 平均到每个foc执行周期里面去*/
+/**
+ * @brief 扇区补偿系数计算 计算每个霍尔扇区周期类的偏差, 平均到每个foc执行周期里面去
+ * 
+ * @param foc_hall 
+ * @param Capture 捕获值
+ */
 static void Hall_SectorComp_Caculate(FOC_HALL_t *foc_hall, uint32_t Capture)
 {
     float bias = 0.0f;
@@ -211,7 +237,11 @@ static void Hall_SectorComp_Caculate(FOC_HALL_t *foc_hall, uint32_t Capture)
     foc_hall->Sector_CompDifferential[foc_hall->sector] = bias;
 }
 
-/*霍尔中断处理*/
+/**
+ * @brief 霍尔中断处理
+ * 
+ * @param foc_hall 
+ */
 void FOC_HALL_CC_IRQ_Handler(FOC_HALL_t *foc_hall)
 {
     uint8_t HallState = HALL_U_GET 
@@ -268,7 +298,7 @@ void FOC_HALL_CC_IRQ_Handler(FOC_HALL_t *foc_hall)
         case 6:
             if(foc_hall->sector_pre==2){
                 foc_hall->speed.dir = COROTATION;
-            }else if(foc_hall->sector_pre==5){
+            }else if(foc_hall->sector_pre==4){
                 foc_hall->speed.dir = REVERSAL;
             }
             foc_hall->sector = 5;
@@ -300,5 +330,7 @@ void FOC_HALL_CC_IRQ_Handler(FOC_HALL_t *foc_hall)
     Hall_Parameter_Calculate(foc_hall, hHighSpeedCapture);
     Hall_Parameter_Debug(foc_hall);
 
+
+    
 }
 

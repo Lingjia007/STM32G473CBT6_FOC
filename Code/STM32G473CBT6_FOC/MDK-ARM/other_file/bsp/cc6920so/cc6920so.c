@@ -86,6 +86,14 @@ void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc)
 
 void CC6920SO_Init(void)
 {
+
+    HAL_ADCEx_Calibration_Start(&hadc1, ADC_SINGLE_ENDED);
+    HAL_Delay(100);
+    HAL_ADCEx_Calibration_Start(&hadc2, ADC_SINGLE_ENDED);
+    HAL_Delay(100);
+    HAL_ADCEx_Calibration_Start(&hadc3, ADC_SINGLE_ENDED);
+    HAL_Delay(100);
+
     /*注入通道方式*/
     if(HAL_OK != HAL_ADCEx_InjectedStart_IT(&hadc1)){
         printf("HAL_ADCEx_InjectedStart_IT: NO\r\n");
@@ -103,7 +111,7 @@ void CC6920SO_Init(void)
 
 #endif
 
-#if 1
+#if 0
 /* 20A电流换算 通道顺序UVW
 
     VOUT = VCC/ 2 +0.100 × IP(A)
@@ -152,4 +160,30 @@ float CC6920SO_CalcCur(uint8_t ch, uint32_t adVal)
     return I;                   /* 这里要注意电流的方向，因为后面的克拉克计算电流是按照从坐标轴原点流向外面，流出电机为正方向的 */
 }
 #endif
+
+#if 1
+/* 50A电流换算 通道顺序UVW
+
+    VOUT = VCC/ 2 +0.04 × IP(A)
+*/
+float CC6920SO_CalcCur(uint8_t ch, uint32_t adVal)
+{
+    if(ch>2)return 0;
+
+    float Uout;
+    float Uadc;     
+    float I;
+
+    /*ADC采集到的电压*/
+    Uadc = (float)adVal/4096.0f *3.3f;
+
+    /*霍尔元件输出的电压*/
+    Uout = Uadc *3.0f /2.0f;    
+
+    I = (Uout-2.5f)/0.04f;       /*电流计算  Uout = I*0.04*+0.25 */
+    
+    return I;                   /* 这里要注意电流的方向，因为后面的克拉克计算电流是按照从坐标轴原点流向外面，流出电机为正方向的 */
+}
+#endif
+
 

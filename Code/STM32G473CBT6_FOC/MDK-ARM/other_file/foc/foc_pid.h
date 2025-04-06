@@ -33,6 +33,8 @@ typedef struct{
     volatile float  Ts;                 /*PID执行周期 单位:s*/
     volatile float  change_limit;       /*变化限制值*/
 
+    volatile bool flag;
+
 }FOC_PID_t;
 
 typedef struct{

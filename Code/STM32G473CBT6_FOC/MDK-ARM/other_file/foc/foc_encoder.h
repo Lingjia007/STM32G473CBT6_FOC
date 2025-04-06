@@ -37,6 +37,7 @@ typedef struct
 {
     bool align;
     uint32_t period;            /*一周的计数值*/
+    uint32_t count;
     ENC_Dir dir;
     SPEED_t speed;
     float PhaseShift; 

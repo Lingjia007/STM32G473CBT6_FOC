@@ -24,9 +24,10 @@
 #include <stdio.h>
 
 
-
-
-/*打开FOC需要的硬件接口*/
+/**
+ * @brief 打开FOC需要的硬件接口
+ * 
+ */
 void FOC_Port_Start(void)
 {
     /*PWM相关*/
@@ -45,13 +46,16 @@ void FOC_Port_Start(void)
     HAL_TIM_Base_Start_IT(&htim6);                          /*开启定时器周期中断， 用于做一些速度计算之类的*/
     
 
-    // U_H_SET_PWM(4200*0.9);
-    // V_H_SET_PWM(4200*0.9);
-    // W_H_SET_PWM(4200*0.9);
-    // FOC_Port_Pwm_Start();
+   // U_H_SET_PWM(4200*0.9);
+   // V_H_SET_PWM(4200*0.5);
+   // W_H_SET_PWM(4200*0.3);
+    FOC_Port_Pwm_Start(true, true,true,true,true,true);
 }
 
-/*关闭FOC需要的硬件接口*/
+/**
+ * @brief 关闭FOC需要的硬件接口
+ * 
+ */
 void FOC_Port_Stop(void)
 {
     /*PWM相关*/
@@ -72,20 +76,64 @@ void FOC_Port_Stop(void)
 }
 
 /*打开PWM*/
-void FOC_Port_Pwm_Start(void)
+/**
+ * @brief 启动PWM
+ * 
+ * @param A    A相上管
+ * @param A_N  A相下管
+ * @param B    B相上管
+ * @param B_N  B相下管
+ * @param C    C相上管
+ * @param C_N  C相下管
+ */
+void FOC_Port_Pwm_Start(bool A, bool A_N, bool B, bool B_N, bool C, bool C_N)
 {
     MOTOR_ENABLE;                               /*半桥芯片使能 我的板子上没有这个使能引脚*/
 
     /*开启6路PWM*/
-    HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);
-    HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_1);
-    HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_2);
-    HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_2);
-    HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_3);
-    HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_3);
+    
+    if(A){
+        HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_3);
+    }else {
+        HAL_TIM_PWM_Stop(&htim1, TIM_CHANNEL_3);
+    }
+
+    if(A_N){
+        HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_3);
+    }else {
+        HAL_TIMEx_PWMN_Stop(&htim1, TIM_CHANNEL_3);
+    }
+
+    if(B){
+        HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_2);
+    }else {
+        HAL_TIM_PWM_Stop(&htim1, TIM_CHANNEL_2);
+    }
+
+    if(B_N){
+        HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_2);
+    }else {
+        HAL_TIMEx_PWMN_Stop(&htim1, TIM_CHANNEL_2);
+    }
+
+    if(C){
+        HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);
+    }else {
+        HAL_TIM_PWM_Stop(&htim1, TIM_CHANNEL_1);
+    }
+
+    if(C_N){
+        HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_1);
+    }else {
+        HAL_TIMEx_PWMN_Stop(&htim1, TIM_CHANNEL_1);
+    }
+
 }
 
-/*关闭PWM*/
+/**
+ * @brief 停止PWM
+ * 
+ */
 void FOC_Port_Pwm_Stop(void)
 {
     MOTOR_DISENABLE;
@@ -104,10 +152,12 @@ void FOC_Port_Pwm_Stop(void)
 
 /************************************电流采集******************************************/
 #include <adc.h>
-/*
-电流更新
-注入通道 本工程用相采 有的方案是用低端电阻采样，需要根据具体的方案进行更改
-*/
+
+/**
+ * @brief 更新电流 从注入通道获取更新后的值， 本工程用相采 有的方案是用低端电阻采样，需要根据具体的方案进行更改
+ * 
+ * @param foc_motor 
+ */
 void Foc_Current_Refresh(FOC_MOTOR_t *foc_motor)
 {
     FOC_CURRENT_t *foc_cur = &foc_motor->current;
@@ -126,6 +176,7 @@ void Foc_Current_Refresh(FOC_MOTOR_t *foc_motor)
             // _W_val += CC6920SO_GetAdcVal(2);
    
             break;
+        case MOTOR_IDENTIFY:
         case MOTOR_START:
         case MOTOR_OPEN_RUN:
         case MOTOR_HALL_RUN:

@@ -25,7 +25,10 @@
 
 
 
-/*打开低侧开关, 电机启动时对电容需要进行充电*/
+/**
+ * @brief 打开低侧开关, 电机启动时对电容需要进行充电
+ * 
+ */
 void FOC_turnOn_LowSide(void)
 {
     U_H_SET_PWM(0);
@@ -34,9 +37,12 @@ void FOC_turnOn_LowSide(void)
 }
 
 
-/*电流校准
-返回0完成 其他未完成
-*/
+/**
+ * @brief 电流校准
+ * 
+ * @param foc_current 
+ * @return int 返回0完成 其他未完成
+ */
 int FOC_Current_Calib(FOC_CURRENT_t *foc_current)
 {
     int ret = -1;
@@ -78,7 +84,7 @@ int FOC_Current_Calib(FOC_CURRENT_t *foc_current)
                 printf("_BOffset: %d\r\n", foc_current->_B_ad_offset);
                 printf("_COffset: %d\r\n", foc_current->_C_ad_offset);
 
-                FOC_Port_Pwm_Start();       /*启动PWM*/
+                FOC_Port_Pwm_Start(true,true,true,true,true,true);       /*启动PWM*/
                 foc_current->state = START_CALIB; 
                 ret = 0;
             }
@@ -89,26 +95,32 @@ int FOC_Current_Calib(FOC_CURRENT_t *foc_current)
 }
 
 
-
-/*过流检测*/
+/**
+ * @brief 过流检测
+ * 
+ * @param FOC_CURRENT 
+ * @param I_qd 
+ * @return true 过流
+ * @return false 未过流
+ */
 bool FOC_Current_Over(FOC_CURRENT_t *FOC_CURRENT, qd_t I_qd)
 {
     if(fabsf(I_qd.q)>FOC_CURRENT->over||fabsf(I_qd.d)>FOC_CURRENT->over){
-        FOC_CURRENT->cur_over_count+=2;
+        FOC_CURRENT->cur_over_count+=1;
     }else{
         if(FOC_CURRENT->cur_over_count>0){
             FOC_CURRENT->cur_over_count--;
         }
     }
 
-    if(FOC_CURRENT->cur_over_count>100000){
+    if(FOC_CURRENT->cur_over_count>2){
         FOC_CURRENT->cur_over_count = 0;
         return true;
     }else{
         return false;
     }
 }
-
+/*电流的变化率*/
 
 
 

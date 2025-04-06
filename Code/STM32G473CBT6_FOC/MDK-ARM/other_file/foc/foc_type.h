@@ -5,6 +5,12 @@
 #include <stdint.h>
 #include <stdbool.h>
 
+/*模块状态*/
+typedef enum{
+    MODULE_ERR = -1,
+    MODULE_OK = 0,
+}MODULE_STATE_t;
+
 /*编码器计数方向*/
 typedef enum{
     ENC_DOWN = 0,
@@ -21,10 +27,10 @@ typedef struct
 {
   float a;
   float b;
-  float c;                      /*c 可以不求, 通过第前面两个参数获取*/
-} abc_t;
+  float c;                      
+}abc_t;
 
-/*克拉克变换后的 alphabeta 坐标系*/
+/* alphabeta 坐标系*/
 typedef struct
 {
   float alpha;
@@ -43,6 +49,7 @@ typedef struct
 typedef struct
 {
     float ElAngle;              /*当前电角度*/
+    float PhaseShift;           /*相位的偏移*/
     float MecAngle;             /*当前机械角度*/
     float AvrMecSpeed;          /*平均机械速度 r/min */
     float Max_MecSpeed;         /*最大机械速度限制*/
@@ -54,15 +61,14 @@ typedef struct
 typedef struct
 {
     /*采集电流*/
-    abc_t I_abc;                
-    alphabeta_t I_alphabeta;    
-    qd_t I_qd;                  
+    abc_t I_abc;   
+    abc_t Eu;                   /*三相反电动势*/             
+    alphabeta_t I_alphabeta;
+    qd_t I_qd;             
     qd_t I_qd_ref;              /*参考目标Iqd*/
-
     /*输出电压*/
     qd_t U_qd;                  
     alphabeta_t U_alphabeta;    
-    
     /*速度参数*/
     SPEED_t speed;
 }FOC_VAR_t;

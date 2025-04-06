@@ -16,15 +16,24 @@
 
 #include <arm_math.h>
 
-
+/**
+ * @brief PLL初始化
+ * 
+ * @param pll 
+ * @param Ts 运行的周期
+ */
 void PLL_Init(PLL_t *pll, float Ts)
 {
     pll->Ts = Ts;
 
-    Move_Filter_Init(&pll->move_filter, 200);
-
+    Move_Filter_Init(&pll->move_filter, 300);
 }
 
+/**
+ * @brief PLL参数清除
+ * 
+ * @param pll 
+ */
 void PLL_Clear(PLL_t *pll)
 {
     pll->Angle_Err=0;
@@ -36,8 +45,15 @@ void PLL_Clear(PLL_t *pll)
     Move_Filter_Clear(&pll->move_filter);
 }
 
-
 /*高频注入锁相环*/
+
+/**
+ * @brief 高频注入提取角度锁相环
+ * 
+ * @param pll   pll结构体
+ * @param alpha alpha轴高频电流
+ * @param beta beta轴高频电流
+ */
 void PLL_Cale_HFI(PLL_t *pll, float alpha, float beta)
 {
     float _cos, _sin;
@@ -59,21 +75,31 @@ void PLL_Cale_HFI(PLL_t *pll, float alpha, float beta)
     Move_Filter_fill(&pll->move_filter, pll->Omega_F);
 }
 
-/*滑模锁相环*/
+
+/**
+ * @brief 滑模观测器锁相环提取角度
+ * 
+ * @param pll 
+ * @param alpha alpha轴反电动势
+ * @param beta beta反电动势
+ */
 void PLL_Cale_SMO(PLL_t *pll, float alpha, float beta)
 {
     float _cos, _sin;
-
     _sin = arm_sin_f32(pll->Angle);
     _cos = arm_cos_f32(pll->Angle);
 
     pll->Angle_Err = -alpha * _cos - beta * _sin;
+
+
+    
     pll->P = pll->Kp * pll->Angle_Err;
     pll->I += pll->Ki * pll->Angle_Err * pll->Ts;
 
     pll->Omega = pll->P + pll->I;
 
     pll->Omega_F = pll->Omega_F*0.9f + pll->Omega *0.1f;
+    // pll->Omega_F = pll->Omega;
 
     pll->Angle += pll->Omega_F * pll->Ts;
     pll->Angle = Limit_Angle(pll->Angle);
@@ -81,6 +107,13 @@ void PLL_Cale_SMO(PLL_t *pll, float alpha, float beta)
 }
 
 /*霍尔锁相环*/
+/**
+ * @brief 霍尔编码器锁相环
+ * 
+ * @param pll 
+ * @param input_theta 输入的角度
+ * @param input_speed 输入的速度
+ */
 void PLL_Calc_HALL(PLL_t *pll, float input_theta, float input_speed)
 {
     pll->Angle_Err = Limit_Angle(input_theta - pll->Angle);
@@ -105,7 +138,12 @@ void PLL_Calc_HALL(PLL_t *pll, float input_theta, float input_speed)
     pll->Ki *= pll->Ts;
 }
 
-/*滑动滤波初始化*/
+/**
+ * @brief 滑动滤波初始化
+ * 
+ * @param filter 
+ * @param buf_size 滤波器的buf大小
+ */
 void Move_Filter_Init(MOVE_FILTER_t *filter, uint32_t buf_size)
 {
     uint16_t i;
@@ -118,6 +156,11 @@ void Move_Filter_Init(MOVE_FILTER_t *filter, uint32_t buf_size)
     }
 }
 
+/**
+ * @brief 清除滑动滤波器计算参数
+ * 
+ * @param filter 
+ */
 void Move_Filter_Clear(MOVE_FILTER_t *filter)
 {
     uint32_t i;
@@ -133,6 +176,12 @@ void Move_Filter_Clear(MOVE_FILTER_t *filter)
     filter->val = 0;
 }
 
+/**
+ * @brief 填充滑动滤波器
+ * 
+ * @param filter 
+ * @param val 填充值
+ */
 void Move_Filter_fill(MOVE_FILTER_t *filter, int64_t val)
 {
     filter->buf_sum -= filter->buf[filter->buf_Index];
@@ -150,6 +199,12 @@ void Move_Filter_fill(MOVE_FILTER_t *filter, int64_t val)
     
 }
 
+/**
+ * @brief 滑动滤波器计算
+ * 
+ * @param filter 
+ * @return float 计算的滑动平均值
+ */
 float Move_Filter_calculate(MOVE_FILTER_t *filter)
 {   
     float buf_sum = (float)filter->buf_sum;

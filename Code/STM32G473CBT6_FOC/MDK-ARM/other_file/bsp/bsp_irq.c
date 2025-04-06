@@ -29,7 +29,14 @@ void HAL_ADCEx_InjectedConvCpltCallback(ADC_HandleTypeDef *hadc)
         adc_flag[2] = false;
         FOC_App_Run();                                      /*FOC周期运行*/
     }
+}
 
+/*周期中断*/
+void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc)
+{
+    if(hadc==&hadc1){
+
+    }
 }
 
 
@@ -40,6 +47,7 @@ void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
     if(htim->Instance==TIM2){
         /*触发了编码器Z相*/
         FOC_ENC_IRQHandler(&FOC_MOTOR.enc);      /*执行编码器对齐函数*/
+        // printf("FOC_ENC_IRQHandler: OK\r\n");
     }
 
     if(htim->Instance==TIM5){
@@ -53,6 +61,7 @@ void HAL_TIM_OC_DelayElapsedCallback(TIM_HandleTypeDef *htim)
      if(htim->Instance==TIM1){
         /*速度控制*/
         // FOC_Motor_Speed_Ctrl(&FOC_MOTOR);
+        // printf("HAL_TIM_OC_DelayElapsedCallback\r\n");
     }
 }
 
@@ -67,6 +76,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
     if(htim->Instance == TIM6){     /*2000Hz的频率 0.5ms计算一次*/
         FOC_Motor_Speed_Calc(&FOC_MOTOR, 0.0005f);
         FOC_Motor_Speed_Ctrl(&FOC_MOTOR);
+
     }
 }
 

@@ -13,7 +13,8 @@
         "*.hex": "a51",
         "Kconfig": "arm",
         "*.h": "c",
-        "cmath": "c"
+        "cmath": "c",
+        "limits": "c"
     },
     "digital-ide.welcome.show": false
 }

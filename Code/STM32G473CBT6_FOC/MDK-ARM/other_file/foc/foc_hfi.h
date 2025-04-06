@@ -25,6 +25,7 @@ typedef struct{
     float  hfi_vol;                     /*高频注入电压值*/
     int8_t sign;
 
+    
     uint32_t hfi_run_freq;              /*高频注入函数的执行频率*/
     uint32_t hfi_freq;                  /*注入频率*/
     uint32_t hfi_time;                  /*注入时间*/
@@ -46,6 +47,8 @@ typedef struct{
 
     PLL_t pll;
     SPEED_t speed;
+
+    float Ld;
            
 }FOC_HFI_t;
 

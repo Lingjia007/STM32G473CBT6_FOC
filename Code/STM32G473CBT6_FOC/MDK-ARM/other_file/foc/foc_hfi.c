@@ -28,7 +28,13 @@
 #define D_AXLE_BIAS_VOLTAGE                 1.5f        /*用于充磁的D轴偏置电压*/
 
 
-/*提取qd轴低频电流分量*/
+/**
+ * @brief 提取qd轴低频电流分量
+ * 
+ * @param Iqd 这次的qd轴电流
+ * @param Iqd_last 上次的qd轴电流
+ * @return qd_t 返回qd轴低频电流分量
+ */
 qd_t FOC_HFI_Extract_LF(qd_t Iqd, qd_t Iqd_last)
 {
     qd_t Iqd_lf = {0};
@@ -38,7 +44,14 @@ qd_t FOC_HFI_Extract_LF(qd_t Iqd, qd_t Iqd_last)
 
     return Iqd_lf;
 }
-/*提取qd轴高频电流分量*/
+
+/**
+ * @brief 提取qd轴高频电流分量
+ * 
+ * @param Iqd 这次的qd轴电流
+ * @param Iqd_last 上次的qd轴电流
+ * @return qd_t 返回qd轴高频电流分量
+ */
 qd_t FOC_HFI_Extract_HF(qd_t Iqd, qd_t Iqd_last)
 {
     qd_t Iqd_hf = {0};
@@ -49,7 +62,13 @@ qd_t FOC_HFI_Extract_HF(qd_t Iqd, qd_t Iqd_last)
     return Iqd_hf;
 }
 
-/*提取αβ轴低频电流分量*/
+/**
+ * @brief 提取αβ轴低频电流分量
+ * 
+ * @param Ialphabeta 这次的alphabeta轴电流
+ * @param Ialphabeta_last 上次的alphabeta轴电流
+ * @return alphabeta_t 返回αβ轴低频电流分量
+ */
 alphabeta_t FOC_HFI_alphabeta_LF(alphabeta_t Ialphabeta, alphabeta_t Ialphabeta_last)
 {
     alphabeta_t alphabeta_lf = {0};
@@ -60,7 +79,14 @@ alphabeta_t FOC_HFI_alphabeta_LF(alphabeta_t Ialphabeta, alphabeta_t Ialphabeta_
     return alphabeta_lf;
 }
 
-/*提取αβ轴高频电流分量*/
+
+/**
+ * @brief 提取αβ轴高频电流分量
+ * 
+ * @param Ialphabeta 这次的alphabeta轴电流
+ * @param Ialphabeta_last 上次的alphabeta轴电流
+ * @return alphabeta_t 返回αβ轴高频电流分量
+ */
 alphabeta_t FOC_HFI_alphabeta_HF(alphabeta_t Ialphabeta, alphabeta_t Ialphabeta_last)
 {
     alphabeta_t alphabeta_hf = {0};                     /*高频分量*/
@@ -74,9 +100,12 @@ alphabeta_t FOC_HFI_alphabeta_HF(alphabeta_t Ialphabeta, alphabeta_t Ialphabeta_
 
 
 
-/*高频注入 + 极性辨识
-给d轴添加高频电压, 从d轴正方向注入的话 Vd的响应电流幅值应该比-Vd要大
-*/
+
+/**
+ * @brief 高频注入 + 极性辨识 给d轴添加高频电压, 从d轴正方向注入的话 Vd的响应电流幅值应该比-Vd要大
+ * 
+ * @param hfi 
+ */
 void FOC_HFI_InjectPolIdent(FOC_HFI_t *hfi)
 {
     if(hfi->hfi_time >= hfi->hfi_time_ref){
@@ -115,7 +144,11 @@ void FOC_HFI_InjectPolIdent(FOC_HFI_t *hfi)
     }
 }
 
-/*高频注入*/
+/**
+ * @brief 高频注入
+ * 
+ * @param hfi 
+ */
 void FOC_HFI_Inject(FOC_HFI_t *hfi)
 {
     if(hfi->hfi_time >= hfi->hfi_time_ref){
@@ -127,13 +160,18 @@ void FOC_HFI_Inject(FOC_HFI_t *hfi)
     }
 }
 
-/*高频初始化
-hfi_vol_ref:    注入电压幅值
-d_bias_vol:     d轴偏置电流幅值
-hfi_run_freq:   高频注入函数运行的频率
-hfi_freq:       高频注入频率
-pole_pairs：    电机极对数
-*/
+
+
+/**
+ * @brief 高频初始化
+ * 
+ * @param hfi 
+ * @param hfi_vol_ref 注入电压幅值
+ * @param d_bias_vol d轴偏置电流幅值
+ * @param hfi_run_freq 高频注入函数运行的频率
+ * @param hfi_freq 高频注入频率
+ * @param pole_pairs 电机极对数
+ */
 void FOC_HFI_Init(FOC_HFI_t *hfi, float hfi_vol_ref, float d_bias_vol,uint32_t hfi_run_freq, uint32_t hfi_freq, uint32_t pole_pairs)
 {
     hfi->sign = 1;
@@ -157,6 +195,13 @@ void FOC_HFI_Init(FOC_HFI_t *hfi, float hfi_vol_ref, float d_bias_vol,uint32_t h
 
 /*高频角度计算*/
 /*高频注入获取角度*/
+
+/**
+ * @brief 高频注入获取角度
+ * 
+ * @param hfi 
+ * @param alphabeta alphabeta轴电流
+ */
 void FOC_HFI_Angle_Calc(FOC_HFI_t *hfi, alphabeta_t alphabeta)
 {
     alphabeta_t alphabeta_Ih = {0};     /*包络检测后的αβ*/
@@ -176,7 +221,6 @@ void FOC_HFI_Angle_Calc(FOC_HFI_t *hfi, alphabeta_t alphabeta)
     /*提取这一次的低频分量*/
     hfi->alphabeta_f = FOC_HFI_alphabeta_LF(alphabeta, hfi->alphabeta_last);
 
-
     hfi->alphabeta_last = alphabeta;        /*保存这次加了激励的值*/
 
     // /*这里求αβ轴电流的微分*/
@@ -191,24 +235,44 @@ void FOC_HFI_Angle_Calc(FOC_HFI_t *hfi, alphabeta_t alphabeta)
     /*高频注入锁相环*/
     PLL_Cale_HFI(&hfi->pll, alphabeta_Ih.alpha, alphabeta_Ih.beta);
     hfi->speed.ElAngle = Limit_Angle(hfi->pll.Angle);
+
+    /*计算电感*/
+    // hfi->Ld = hfi->hfi_vol *arm_cos_f32(hfi->speed.ElAngle)/ (alphabeta_Ih.alpha/hfi->hfi_run_freq);
+
+    /*帕克变换 得到高频qd轴电流*/
+    hfi->Iqd_hf = Foc_Park(hfi->alphabeta_h, hfi->speed.ElAngle);
+    float Id_t=0;
+    if(hfi->Iqd_hf.d > hfi->Iqd_last.d){
+        Id_t = (hfi->Iqd_hf.d - hfi->Iqd_last.d) * hfi->hfi_run_freq;
+        hfi->Ld = hfi->hfi_vol_ref / Id_t *1000000.0f;
+    }
+
+
     // hfi->speed.ElAngle = Limit_Angle(hfi->pll.Theta + PI);
     #endif
     
 }
 
-/*高频注入的转速计算*/
+/**
+ * @brief 高频注入的转速计算
+ * 
+ * @param hfi 
+ */
 void FOC_HFI_Speed_Calc(FOC_HFI_t *hfi)
 {
     hfi->speed.AvrMecSpeed = Move_Filter_calculate(&hfi->pll.move_filter) /hfi->speed.pole_pairs *60.0f/_2PI;
 }
 
-/*高频参数清零*/
+
+/**
+ * @brief 高频参数清零
+ * 
+ * @param hfi 
+ */
 void FOC_HFI_Clear(FOC_HFI_t *hfi)
 {
     PLL_Clear(&hfi->pll);
 }
-
-
 
 
 

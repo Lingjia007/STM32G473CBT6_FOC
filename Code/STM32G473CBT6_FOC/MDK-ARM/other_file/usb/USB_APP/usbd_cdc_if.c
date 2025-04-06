@@ -251,7 +251,7 @@ void cdc_vcp_data_tx(uint8_t *data, uint32_t Len)
 {
     USBD_CDC_SetTxBuffer(&hUsbDeviceFS, data, Len);
     USBD_CDC_TransmitPacket(&hUsbDeviceFS);
-    delay_ms(CDC_POLLING_INTERVAL);
+    // delay_ms(CDC_POLLING_INTERVAL);
 }
 
 /**

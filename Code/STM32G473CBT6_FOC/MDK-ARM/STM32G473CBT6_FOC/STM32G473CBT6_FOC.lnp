@@ -63,6 +63,8 @@
 "stm32g473cbt6_foc\foc_vf.o"
 "stm32g473cbt6_foc\foc_encoder.o"
 "stm32g473cbt6_foc\foc_hall.o"
+"stm32g473cbt6_foc\foc_flux.o"
+"stm32g473cbt6_foc\foc_identify.o"
 --strict --scatter "STM32G473CBT6_FOC\STM32G473CBT6_FOC.sct"
 --summary_stderr --info summarysizes --map --xref --callgraph --symbols
 --info sizes --info totals --info unused --info veneers

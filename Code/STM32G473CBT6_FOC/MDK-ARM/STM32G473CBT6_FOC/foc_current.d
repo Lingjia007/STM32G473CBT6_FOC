@@ -63,12 +63,14 @@ stm32g473cbt6_foc\foc_current.o: ./other_file/usb/USB_APP/usb_device.h
 stm32g473cbt6_foc\foc_current.o: ./other_file/usb/STM32_USB_Device_Library/Core/Inc/usbd_def.h
 stm32g473cbt6_foc\foc_current.o: ./other_file/usb/USB_APP/usbd_conf.h
 stm32g473cbt6_foc\foc_current.o: ./other_file/foc/foc_motor.h
-stm32g473cbt6_foc\foc_current.o: ./other_file/foc/foc_pwm.h
-stm32g473cbt6_foc\foc_current.o: ./other_file/foc/foc_pid.h
-stm32g473cbt6_foc\foc_current.o: ./other_file/foc/foc_hfi.h
+stm32g473cbt6_foc\foc_current.o: ./other_file/foc/foc_identify.h
 stm32g473cbt6_foc\foc_current.o: ./other_file/foc/foc_filter.h
+stm32g473cbt6_foc\foc_current.o: ./other_file/foc/foc_hfi.h
+stm32g473cbt6_foc\foc_current.o: ./other_file/foc/foc_pid.h
+stm32g473cbt6_foc\foc_current.o: ./other_file/foc/foc_pwm.h
 stm32g473cbt6_foc\foc_current.o: ./other_file/foc/foc_sensorless.h
 stm32g473cbt6_foc\foc_current.o: ./other_file/foc/foc_smo.h
 stm32g473cbt6_foc\foc_current.o: ./other_file/foc/foc_vf.h
+stm32g473cbt6_foc\foc_current.o: ./other_file/foc/foc_flux.h
 stm32g473cbt6_foc\foc_current.o: ./other_file/foc/foc_encoder.h
 stm32g473cbt6_foc\foc_current.o: ./other_file/foc/foc_hall.h

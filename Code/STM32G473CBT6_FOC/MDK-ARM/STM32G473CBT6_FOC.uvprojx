@@ -805,6 +805,16 @@
               <FilePath>.\other_file\foc\foc_hall.c</FilePath>
             </File>
             <File>
+              <FileName>foc_flux.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\other_file\foc\foc_flux.c</FilePath>
+            </File>
+            <File>
+              <FileName>foc_identify.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\other_file\foc\foc_identify.c</FilePath>
+            </File>
+            <File>
               <FileName>foc_read.txt</FileName>
               <FileType>5</FileType>
               <FilePath>.\other_file\foc\foc_read.txt</FilePath>

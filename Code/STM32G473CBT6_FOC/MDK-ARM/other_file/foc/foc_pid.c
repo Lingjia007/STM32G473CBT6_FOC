@@ -18,7 +18,12 @@
 
 #include <stdio.h>
 
-/*PID初始化*/
+/**
+ * @brief PID初始化
+ * 
+ * @param foc_pid 
+ * @param pid_freq PID执行频率
+ */
 void PID_Init(FOC_PID_t *foc_pid, float pid_freq)
 {
     foc_pid->ActualValue    = 0.0f;
@@ -29,7 +34,13 @@ void PID_Init(FOC_PID_t *foc_pid, float pid_freq)
     foc_pid->Ts             = 1.0f/pid_freq;
 }
 
-/*增量式PID控制*/
+/**
+ * @brief 增量式PID控制
+ * 
+ * @param PID 
+ * @param real_val 输入值
+ * @return float PID输出
+ */
 float PID_Increment_ctrl(FOC_PID_t *PID, float real_val)
 {
     float P = PID->P;
@@ -73,7 +84,14 @@ float PID_Increment_ctrl(FOC_PID_t *PID, float real_val)
     return PID->ActualValue;
 }
 
-/*位置式PID*/
+
+/**
+ * @brief 位置式PID
+ * 
+ * @param PID 
+ * @param real_val 输入值
+ * @return float PID输出
+ */
 float PID_Position_ctrl(FOC_PID_t *PID, float real_val)
 {
     if(PID->I==0){      /*清除积分*/
@@ -92,6 +110,11 @@ float PID_Position_ctrl(FOC_PID_t *PID, float real_val)
         isnan(PID->D) || isinf(PID->D) ||\
         isnan(PID->Ts) || isinf(PID->Ts))\r\n");
         return 0.0;
+    }
+
+    if(PID->flag){
+        PID->SumError = 0;
+        PID->flag = 0;
     }
 
     PID->SetPoint = LIMIT_RANGE(PID->SetPoint, -PID->SetPoint_limit, PID->SetPoint_limit);
@@ -133,6 +156,11 @@ float PID_Position_ctrl(FOC_PID_t *PID, float real_val)
     return PID->ActualValue;
 }
 
+/**
+ * @brief PID计算参数清除
+ * 
+ * @param PID 
+ */
 void PID_Clear(FOC_PID_t *PID)
 {
     PID->SumError = 0.0f;

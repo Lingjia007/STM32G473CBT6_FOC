@@ -18,11 +18,14 @@ typedef struct
     uint32_t Tpwm;                      /*定时器的周期值*/
     uint8_t sector;                     /*当前扇区*/
 
+    float maxt;
 
+    float K;
 
     qd_t Uqd;                           /*Uq Ud*/
     alphabeta_t alpha_beta;
     abc_t _output;                      /*输出到PWM*/
+
     abc_t T_abc;                        /*周期的占空比*/
 }FOC_PWM_t;
 

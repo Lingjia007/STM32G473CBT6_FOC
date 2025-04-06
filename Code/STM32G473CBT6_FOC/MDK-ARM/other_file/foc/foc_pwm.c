@@ -20,8 +20,213 @@
 
 #include "stdlib.h"
 
+/*
+扇区判断条件
+扇区Ⅰ: Uα>0, Uβ>0, Uβ/Uα <√3,                                                       最终结果  √3Uα-Uβ>0
+扇区Ⅱ: Uα?, Uβ>0,  Uα>0时 Uβ/Uα>√3, √3Uα-Uβ<0; Uα<0时, Uβ/Uα<-√3, -√3Uα-Uβ<0;       最终结果 Uα>0,√3Uα-Uβ<0  Uα<0,-√3Uα-Uβ<0
+扇区Ⅲ: Uα<0,Uβ>0, Uβ/Uα<-√3,                                                        最终结果    -√3Uα-Uβ >0
+扇区Ⅳ: Uα<0,Uβ<0, Uβ/Uα <√3,                                                        最终结果   √3Uα-Uβ<0
+扇区Ⅴ: Uα?, Uβ<0, Uα<0时 Uβ/Uα>√3, √3Uα-Uβ>0; Uα>0时, Uβ/Uα<-√3,-√3Uα-Uβ>0;          最终结果 Uα>0,-√3Uα-Uβ>0, Uα<0,√3Uα-Uβ>0;    
+扇区Ⅵ: Ua>0,Uβ<0, Uβ/Uα>-√3,                                                        最终结果  -√3Uα-Uβ<0;
 
-/*扇区判断*/
+U1 = Uβ;        U1>0 A=1; U1<0 A=0;
+U2 = √3Uα-Uβ;   U2>0 B=1; U2<0 B=0;
+U3 = -√3Uα-Uβ;  U3>0 C=1; U3<0 C=0;
+
+扇区Ⅰ: A=1; B=1; C=0;   N=3
+扇区Ⅱ: A=1; B=0; C=0;   N=1
+扇区Ⅲ: A=1; B=0; C=1;   N=5
+扇区Ⅳ: A=0; B=0; C=1;   N=4                        
+扇区Ⅴ: A=0; B=1; C=1;   N=6
+扇区Ⅵ: A=0; B=1; C=0;   N=2
+
+
+
+
+扇区Ⅰ: Uα>0, Uβ>0, Uβ/Uα <√3;   判断结果 √3Uα-Uβ>0;     
+扇区Ⅱ: Uα? , Uβ>0
+        Uα>0时, Uβ/Uα>√3;        判断结果 √3Uα-Uβ<0;
+        Uα<0时, Uβ/Uα<-√3;       判断结果 -√3Uα-Uβ<0;
+扇区Ⅲ: Uα<0, Uβ>0, Uβ/Uα>-√3;   判断结果 -√3Uα-Uβ>0; 
+扇区Ⅳ: Uα<0, Uβ<0, Uβ/Uα<√3;    判断结果 √3Uα-Uβ<0
+扇区Ⅴ: Uα? , Uβ<0,
+        Uα>0时 Uβ/Uα<-√3;        判断结果 -√3Uα-Uβ>0
+        Uα<0时 Uβ/Uα>√3;         判断结果 √3Uα-Uβ>0
+扇区Ⅵ  Ua>0,Uβ<0, Uβ/Uα>-√3;    判断结果 -√3Uα-Uβ<0
+
+A = Uβ;           
+B = √3Uα -Uβ;
+C = -√3Uα -Uβ;
+大于0的时候=1 小于0的时候=0;
+
+扇区Ⅰ: A=1; B=1; C=0;       N=3
+扇区Ⅱ: A=1; B=0; C=0;       N=1
+扇区Ⅲ: A=1; B=0; C=1;       N=5
+扇区Ⅳ: A=0; B=0; C=1;       N=4
+扇区Ⅴ: A=0; B=1; C=1;       N=6
+扇区Ⅵ: A=0; B=1; C=0;       N=2
+N = A+2B+4C  
+*/
+
+/**
+ * @brief 扇区判断
+ * 
+ * @param foc_pwm 
+ * @param alphabeta αβ电压
+ * @return uint8_t 返回扇区号
+ */
+uint8_t SectorJudgment(FOC_PWM_t *foc_pwm, alphabeta_t alphabeta)
+{
+    float A = alphabeta.beta;
+    float B = SQRT_3*alphabeta.alpha - alphabeta.beta;
+    float C = -SQRT_3*alphabeta.alpha - alphabeta.beta;
+
+    uint8_t N=0;
+    uint8_t sector = 0;
+
+    if(A>0)N +=1;
+    if(B>0)N +=2;
+    if(C>0)N +=4;
+
+    switch(N){
+        case 3:
+            sector = 1;
+            break;
+        case 1:
+            sector = 2;
+            break;
+        case 5:
+            sector = 3;
+            break;
+        case 4:
+            sector = 4;
+            break;
+        case 6:
+            sector = 5;
+            break;
+        case 2:
+            sector = 6;
+            break;
+    }
+    return sector;
+}
+
+/*计算矢量时间
+
+U4 = Udc*(T4/Ts)
+U6 = Udc*(T6/Ts)
+
+U4 = Udc*2/3
+U6 = Udc*2/3
+
+以扇区为例
+扇区Ⅰ:
+    Uα = U4 + U6*cos60°;
+    Uβ = U6 * sin60°
+
+    U6 = Uβ/sin60°
+    T6/Ts *(2/3*Udc) = Uβ *2/√3;
+    T6 = (√3*Ts)/Udc *Uβ;
+
+    Uα = U4 + Uβ*cos60°/sin60°
+    U4 = Uα -Uβ/√3;
+    T4/Ts *(2/3*Udc) = Uα -Uβ/√3;
+    T4 = (√3*Ts)/(2*Udc)*(√3Uα-Uβ);
+
+    最终结果
+    T6 = (√3*Ts)/Udc *Uβ;
+    T4 = (√3*Ts)/Udc*(√3Uα/2 -Uβ/2);
+
+扇区Ⅱ:
+    Uα = U6*cos60° - U2*cos60°
+    Uβ = U6*cos30° + U2*cos30°
+
+    推导最终结果
+    T6 = (√3*Ts)/Udc*(√3Uα/2+Uβ/2);
+    T2 = - (√3*Ts)/Udc*(√3Uα/2-Uβ/2);
+
+扇区Ⅲ:
+    Uα = -U2*cos60° -U3
+    Uβ = U2*sin60
+
+    T2 = (√3*Ts)/Udc *Uβ;
+    T3 = -(√3*Ts)/Udc*(√3Uα/2+Uβ/2);
+后面的就不推导了，都是体力活了。
+
+
+->Uqd+电角度->Uαβ->计算扇区和相邻矢量的时间。
+
+*/
+
+
+/*计算矢量时间
+
+U4 = Udc*(T4/Ts)
+U6 = Udc*(T6/Ts)
+
+U4 = Udc*2/3
+U6 = Udc*2/3
+
+以扇区为例
+扇区Ⅰ:
+    Uα = U4 + U6*cos60°;
+    Uβ = U6 * sin60°
+
+    U6 = Uβ/sin60°
+    T6/Ts *(2/3*Udc) = Uβ *2/√3;
+    T6 = (√3*Ts)/Udc *Uβ;
+
+    Uα = U4 + Uβ*cos60°/sin60°
+    U4 = Uα -Uβ/√3;
+    T4/Ts *(2/3*Udc) = Uα -Uβ/√3;
+    T4 = (√3*Ts)/(2*Udc)*(√3Uα-Uβ);
+
+    最终结果
+    T6 = (√3*Ts)/Udc *Uβ;
+    T4 = (√3*Ts)/Udc*(√3Uα/2 -Uβ/2);
+
+扇区Ⅱ:
+    Uα = U6*cos60° - U2*cos60°
+    Uβ = U6*cos30° + U2*cos30°
+
+    推导最终结果
+    T6 = (√3*Ts)/Udc*(√3Uα/2+Uβ/2);
+    T2 = - (√3*Ts)/Udc*(√3Uα/2-Uβ/2);
+
+扇区Ⅲ:
+    Uα = -U2*cos60° -U3
+    Uβ = U2*sin60
+
+    T2 = (√3*Ts)/Udc *Uβ;
+    T3 = -(√3*Ts)/Udc*(√3Uα/2+Uβ/2);
+后面的就不推导了，都是体力活了。
+
+
+->Uqd+电角度->Uαβ->计算扇区和相邻矢量的时间。
+
+*/
+
+/*
+计算矢量时间
+
+U4 = Udc*(T4/Ts)
+U6 = Udc*(T6/Ts)
+
+
+以扇区为例
+扇区Ⅰ:
+    Uα = U4 + U6*cos60°;
+    Uβ = U6 * sin60°
+*/
+
+/**
+ * @brief 扇区判断
+ * 
+ * @param foc_pwm 
+ * @param alphabeta 
+ * @param sector 
+ * @return uint8_t 
+ */
 static uint8_t Sector_Judgment(FOC_PWM_t *foc_pwm, alphabeta_t alphabeta, uint8_t *sector)
 {
     foc_pwm->svpwm_val1 = alphabeta.alpha *SQRT_3_DIV_2;
@@ -68,18 +273,29 @@ static uint8_t Sector_Judgment(FOC_PWM_t *foc_pwm, alphabeta_t alphabeta, uint8_
     return N;
 }
 
-/*矢量时间计算*/
-static void VectorActionTime(FOC_PWM_t *foc_pwm, uint8_t sector, alphabeta_t alphabeta, float Tpwm, float Udc)
+
+/**
+ * @brief 矢量时间计算
+ * 
+ * @param foc_pwm 
+ * @param sector 扇区
+ * @param alphabeta αβ轴电压
+ * @param Tpwm PWM周期
+ * @param Udc 母线电压
+ */
+static void VectorActionTime(FOC_PWM_t *foc_pwm, uint8_t sector, alphabeta_t alphabeta, uint32_t Tpwm, float Udc)
 {
-    float K = Tpwm * SQRT_3/Udc;
+    Udc = Udc*1.5f;
+
+    float K = (float)Tpwm * SQRT_3/Udc;
 
     float X = K *(alphabeta.beta);
     float Y = K *(foc_pwm->svpwm_val1 + foc_pwm->svpwm_val2);
     float Z = K *(-foc_pwm->svpwm_val1 + foc_pwm->svpwm_val2);
 
-    float T4 = 0, T6 = 0;
-    float Ta = 0, Tb = 0, Tc = 0;
-    float T1 = 0, T2 = 0, T3 = 0;
+    uint32_t T4 = 0, T6 = 0;
+    uint32_t Ta = 0, Tb = 0, Tc = 0;
+    uint32_t T1 = 0, T2 = 0, T3 = 0;
 
     switch(sector){
         case 1:
@@ -108,14 +324,14 @@ static void VectorActionTime(FOC_PWM_t *foc_pwm, uint8_t sector, alphabeta_t alp
             break;
     }
 
-    if(T4+T6 > Tpwm){
-        T4 = T4/(T4+T6) *Tpwm;
-        T6 = T6/(T4+T6) *Tpwm;
+    if(T4+T6 > (Tpwm*foc_pwm->K)){
+        T4 = T4/(T4+T6) *(Tpwm*foc_pwm->K);
+        T6 = T6/(T4+T6) *(Tpwm*foc_pwm->K);
     }
 
-    Ta = (Tpwm-T4-T6)/4.0f;
-    Tb = Ta + T4/2.0f;
-    Tc = Tb + T6/2.0f;
+    Ta = (Tpwm-T4-T6)/4;
+    Tb = Ta + T4/2;
+    Tc = Tb + T6/2;
 
     switch(sector){
         case 1:
@@ -155,12 +371,32 @@ static void VectorActionTime(FOC_PWM_t *foc_pwm, uint8_t sector, alphabeta_t alp
     foc_pwm->T_abc.c = T3;
     
 
-    U_H_SET_PWM(T1);
-    V_H_SET_PWM(T2);
-    W_H_SET_PWM(T3);
+    // U_H_SET_PWM(T1+ 0.0135f*(Tpwm/2.0f));
+    // V_H_SET_PWM(T2+ 0.0135f*(Tpwm/2.0f));
+    // W_H_SET_PWM(T3+ 0.0135f*(Tpwm/2.0f));
+    U_H_SET_PWM(T1+4.249f);                     /*加上死区补偿*/
+    V_H_SET_PWM(T2+4.249f);
+    W_H_SET_PWM(T3+4.249f);
+
+    foc_pwm->_output.a = T1/(Tpwm/2.0f)*24.0f;
+    foc_pwm->_output.b = T2/(Tpwm/2.0f)*24.0f;
+    foc_pwm->_output.c = T3/(Tpwm/2.0f)*24.0f;
+
+    
+
+    // if(foc_pwm->_output.a > foc_pwm->maxt)foc_pwm->maxt = foc_pwm->_output.a;
+
+
 }
 
-/*输出svpwm*/
+
+/**
+ * @brief 输出svpwm
+ * 
+ * @param foc_pwm 
+ * @param U_qd qd轴电压
+ * @param angle_el 电角度
+ */
 static void FOC_Set_SVPWM(FOC_PWM_t *foc_pwm, qd_t U_qd, float angle_el)
 {
     uint8_t N;
@@ -168,27 +404,80 @@ static void FOC_Set_SVPWM(FOC_PWM_t *foc_pwm, qd_t U_qd, float angle_el)
 
     input = FOC_Rev_Park(U_qd, angle_el);
     foc_pwm->alpha_beta = input;
+
     N = Sector_Judgment(foc_pwm, input, &foc_pwm->sector);
-    VectorActionTime(foc_pwm, N, input, foc_pwm->Tpwm, foc_pwm->power*2.0f/3.0f);
+    VectorActionTime(foc_pwm, N, input, foc_pwm->Tpwm, foc_pwm->power);
 }
 
-/*运行pwm*/
+
+/**
+ * @brief 输出SPWM
+ * 
+ * @param foc_pwm 
+ * @param U_qd qd轴电压
+ * @param angle_el 电角度
+ */
+void FOC_Set_SPWM(FOC_PWM_t *foc_pwm, qd_t U_qd, float angle_el)
+{
+    abc_t output             = {0};
+    alphabeta_t input        = {0};
+
+    float half_power = foc_pwm->power/2.0f;
+    uint32_t Tpwm = foc_pwm->Tpwm/2;
+
+
+    input = FOC_Rev_Park(U_qd, angle_el);
+    foc_pwm->alpha_beta = input;
+    /*克拉克逆变换*/
+    output = FOC_Rev_Clarke(input);
+    
+
+    output.a += half_power;
+    output.b += half_power;
+    output.c += half_power;
+
+    foc_pwm->_output = output;
+
+    U_H_SET_PWM(output.a/foc_pwm->power *Tpwm+4.249f);                     /*加上死区补偿*/
+    V_H_SET_PWM(output.b/foc_pwm->power *Tpwm+4.249f);
+    W_H_SET_PWM(output.c/foc_pwm->power *Tpwm+4.249f);
+
+}
+
+/**
+ * @brief 运行pwm
+ * 
+ * @param foc_pwm 
+ * @param Uqd qd轴电压
+ * @param ElAngle 电角度
+ */
 void FOC_PWM_Run(FOC_PWM_t *foc_pwm, qd_t Uqd, float ElAngle)
 {
     foc_pwm->Uqd = Uqd;
     
+    /*使用svpwm*/
     FOC_Set_SVPWM(foc_pwm, Uqd, ElAngle);
+
+    /*使用spwm*/
+    // FOC_Set_SPWM(foc_pwm, Uqd, ElAngle);
 }
 
+/**
+ * @brief FOC SVWPM初始化
+ * 
+ * @param foc_pwm 
+ * @param Tpwm 
+ * @param power 
+ */
 void FOC_PWM_Init(FOC_PWM_t *foc_pwm, uint32_t Tpwm, float power)
 {
     foc_pwm->Tpwm = Tpwm;
     foc_pwm->power = power;
 
+    foc_pwm->K = 1.0f;
 
     /*开启定时器的周期中断*/
     HAL_TIM_Base_Start_IT(&htim1);
-
     /*输出PWM比较中断*/
     HAL_TIM_OC_Start_IT(&htim1, TIM_CHANNEL_4);
 }

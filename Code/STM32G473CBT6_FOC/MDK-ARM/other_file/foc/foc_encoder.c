@@ -17,6 +17,13 @@
 
 #include <stdio.h>
 
+/**
+ * @brief 编码器初始化
+ * 
+ * @param enc 
+ * @param period 
+ * @param pole_pairs 
+ */
 void FOC_ENC_Init(FOC_ENC_t *enc, uint32_t period, uint32_t pole_pairs)
 {
     enc->period = period;
@@ -27,15 +34,29 @@ void FOC_ENC_Init(FOC_ENC_t *enc, uint32_t period, uint32_t pole_pairs)
 
 }
 
+/**
+ * @brief 编码器计算参数清零
+ * 
+ * @param enc 
+ */
 void FOC_ENC_Clear(FOC_ENC_t *enc)
 {
     enc->align = false;
 }
 
-/*编码器要在中断中执行的函数 触发了编码器Z相*/
+
+/**
+ * @brief 编码器中断
+ * 
+ * @param enc 
+ */
 void FOC_ENC_IRQHandler(FOC_ENC_t *enc)
 {
-    __HAL_TIM_SET_COUNTER(&htim3, 0);       /*校准电角度*/
+    if(enc->dir==ENC_DOWN){
+        __HAL_TIM_SET_COUNTER(&htim3, 0);       /*校准电角度*/
+    }else{
+        __HAL_TIM_SET_COUNTER(&htim3, htim3.Init.Period);       /*校准电角度*/
+    }
     
     /*定时器溢出了*/
     if(enc->align==true){
@@ -46,14 +67,23 @@ void FOC_ENC_IRQHandler(FOC_ENC_t *enc)
     }
 }
 
-/*获取编码器计数值*/
+
+/**
+ * @brief 获取编码器计数值
+ * 
+ * @return uint32_t 返回定时器滴答值
+ */
 uint32_t FOC_Get_ENC_Count(void)
 {
     return (uint32_t)(__HAL_TIM_GET_COUNTER(&htim3));
 } 
 
-/*获取编码器计数方向 0递增 1递减*/
- ENC_Dir FOC_Get_ENC_Dir(void)
+/**
+ * @brief 获取编码器计数方向 0递增 1递减
+ * 
+ * @return ENC_Dir 返回编码器方向
+ */
+ENC_Dir FOC_Get_ENC_Dir(void)
 {
     ENC_Dir dir;
     if(0==READ_BIT(TIM3->CR1, TIM_CR1_DIR)){
@@ -65,7 +95,12 @@ uint32_t FOC_Get_ENC_Count(void)
 }
 
 
-/*计算电角度*/
+/**
+ * @brief 计算电角度
+ * 
+ * @param enc 
+ * @return float 返回电角度
+ */
 float FOC_ENC_Angle_Calc(FOC_ENC_t *enc)
 {   
     float wtemp1 = 0;       /*计数值*/
@@ -74,21 +109,39 @@ float FOC_ENC_Angle_Calc(FOC_ENC_t *enc)
     float period = (float)enc->period;
 
     wtemp1 = (float)FOC_Get_ENC_Count();
+    enc->count = FOC_Get_ENC_Count();
+
+    // if(enc->align){
+    //     __HAL_TIM_SET_COUNTER(&htim3, 0);       /*校准电角度*/
+    //     enc->align = 0;
+    // }
+    
+
+    // printf("wtemp1 :%d     \r\n", FOC_Get_ENC_Count());
+
     enc->dir = FOC_Get_ENC_Dir();
 
     mecAngle = wtemp1/period *_2PI;
     ElAngle = _MecAngle_to_ElAngle(mecAngle, enc->speed.pole_pairs)+enc->PhaseShift;
 
     ElAngle = fmodf(ElAngle, _2PI);
+
+    
+
     enc->speed.MecAngle = mecAngle;
-    enc->speed.ElAngle = ElAngle;
+    enc->speed.ElAngle = Limit_Angle(ElAngle);
 
     return ElAngle;
 }   
 
-/*T法计算速度
-Ts: 该函数的调用周期: 单位s
-*/
+
+/**
+ * @brief T法计算速度
+ * 
+ * @param enc 
+ * @param t 该函数的调用周期: 单位s
+ * @return float 返回速度
+ */
 float FOC_ENC_Speed_Calc_T(FOC_ENC_t *enc, float t)
 {
     /*T法计算一圈一个脉冲，低速时计算不准*/
@@ -102,9 +155,14 @@ float FOC_ENC_Speed_Calc_T(FOC_ENC_t *enc, float t)
     return speed;
 }
 
-/*M法计算速度
-Ts: 该函数的调用周期: 单位s
-*/
+
+/**
+ * @brief M法计算速度
+ * 
+ * @param enc 
+ * @param t 该函数的调用周期: 单位s
+ * @return float 
+ */
 float FOC_ENC_Speed_Calc_M(FOC_ENC_t *enc, float t)
 {
     /*M法用编码器脉冲个数来计算, 要注意自己的硬件接口，编码器的计数方向*/
@@ -141,7 +199,7 @@ float FOC_ENC_Speed_Calc_M(FOC_ENC_t *enc, float t)
     enc->PreviousCapture = CntCapture;
 
 
-    speed = (float)sum_count*60.0f / 4000.0f / t *dir_t;
+    speed = (float)sum_count*60.0f / enc->period / t *dir_t;
 
     Move_Filter_fill(&enc->move_filter, speed);
     // speed = CntCapture;

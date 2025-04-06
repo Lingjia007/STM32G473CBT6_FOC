@@ -34,7 +34,7 @@
 void FOC_Port_Start(void);
 void FOC_Port_Stop(void);
 
-void FOC_Port_Pwm_Start(void);
+void FOC_Port_Pwm_Start(bool A, bool A_N, bool B, bool B_N, bool C, bool C_N);
 void FOC_Port_Pwm_Stop(void);
 
 

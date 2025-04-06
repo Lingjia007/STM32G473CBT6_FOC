@@ -55,10 +55,12 @@ stm32g473cbt6_foc\foc_hfi.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_u
 stm32g473cbt6_foc\foc_hfi.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart_ex.h
 stm32g473cbt6_foc\foc_hfi.o: ./other_file/system_m4/sys.h
 stm32g473cbt6_foc\foc_hfi.o: ../Drivers/CMSIS/Include/core_cm4.h
+stm32g473cbt6_foc\foc_hfi.o: other_file\foc\foc_identify.h
 stm32g473cbt6_foc\foc_hfi.o: other_file\foc\foc_pwm.h
 stm32g473cbt6_foc\foc_hfi.o: other_file\foc\foc_current.h
 stm32g473cbt6_foc\foc_hfi.o: other_file\foc\foc_sensorless.h
 stm32g473cbt6_foc\foc_hfi.o: other_file\foc\foc_smo.h
 stm32g473cbt6_foc\foc_hfi.o: other_file\foc\foc_vf.h
+stm32g473cbt6_foc\foc_hfi.o: other_file\foc\foc_flux.h
 stm32g473cbt6_foc\foc_hfi.o: other_file\foc\foc_encoder.h
 stm32g473cbt6_foc\foc_hfi.o: other_file\foc\foc_hall.h

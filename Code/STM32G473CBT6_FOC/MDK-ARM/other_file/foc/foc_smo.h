@@ -6,28 +6,17 @@
 #include "foc_filter.h"
 
 typedef struct{
-    PLL_t pll;
-
-    SPEED_t speed;
-
-    alphabeta_t Real_U;                         /* αβ轴输U出的电压 */
-    alphabeta_t Real_I;                         /* αβ轴采集到的电流 */
-
-    alphabeta_t Est_I;                          /* αβ轴估算的电流 */
-    alphabeta_t Est_U;                          /* αβ轴估算的反电动势 */
-
-    alphabeta_t Est_I_err;                      /* 观测的电流的误差 */
-
-    alphabeta_t Est_V;                          /* αβ轴 V平面*/
-    float h;                                    /* 滑模系数*/
-    float Rs;                                   /* 相电阻 */
-    float Ls;                                   /* 相电感 */
-    float Ts;                                   /* 周期时间：s*/
-    float Rs_Ls;
-    float _1_Ls;
-    float atan_theta;
     
+    float k;                                    /*滑模系数*/
+    float Ts;                                   /*周期时间:s*/
+    float Ld;                                   /*d轴电感 相电感*/
+    float Rs;                                   /*定子电阻，也就是相电阻*/
 
+    PLL_t pll;
+    SPEED_t speed;
+    alphabeta_t I_err;                          /*估算电流和实际电流的误差*/
+    alphabeta_t est_I;                          /*估算的电流*/
+    alphabeta_t est_E;                          /*估算的反电动势*/
 }FOC_SMO_t;
 
 
@@ -37,5 +26,6 @@ void FOC_SMO_Angle_Cale(FOC_SMO_t *foc_smo);
 void FOC_SMO_Angle_Calc(FOC_SMO_t *foc_smo, alphabeta_t Real_I, alphabeta_t Real_U);
 void FOC_SMO_Speed_Calc(FOC_SMO_t *foc_smo);
 void FOC_SMO_Clear(FOC_SMO_t *foc_smo);
+
 
 #endif

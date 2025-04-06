@@ -32,7 +32,7 @@ extern qd_t Foc_Park(alphabeta_t input, float ElAngle);
 extern alphabeta_t FOC_Rev_Park(qd_t input, float ElAngle);
 extern float Limit_Angle(float angle);
 float _MecAngle_to_ElAngle(float MecAngle, uint32_t pole_pairs);
-
+float FOC_ERR(float ElAngle1, float ElAngle2);
 
 
 

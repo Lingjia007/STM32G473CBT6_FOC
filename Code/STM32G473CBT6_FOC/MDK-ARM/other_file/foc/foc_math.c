@@ -16,7 +16,12 @@
 #include <math.h>
 #include <stdlib.h>
 
-
+/**
+ * @brief 符号判断
+ * 
+ * @param val 
+ * @return int8_t 
+ */
 int8_t FOC_SIGN_Judgment(float val)
 {
     if(val>=0)return 1;
@@ -24,7 +29,12 @@ int8_t FOC_SIGN_Judgment(float val)
 }
 
 
-/*克拉克变换*/
+/**
+ * @brief 克拉克变换
+ * 
+ * @param input 三相输入
+ * @return alphabeta_t 返回αβ轴
+ */
 alphabeta_t FOC_Clarke(abc_t input)
 {
     alphabeta_t output = {0};
@@ -32,13 +42,25 @@ alphabeta_t FOC_Clarke(abc_t input)
     /* qIalpha = qIas*/
     /*qIbeta = -(2*qIbs+qIas)/sqrt(3)*/
 
+    /*等幅值变换*/
+    // output.alpha = input.a *3/2;
+    // output.beta = ((input.a + 2.0f*input.b)/SQRT_3)*3/2;
+
+    /*没有等幅值变换*/
     output.alpha = input.a;
     output.beta = ((input.a + 2.0f*input.b)/SQRT_3);
-    
+
     return output;
 }
 
-/*帕克变换*/
+
+/**
+ * @brief 帕克变换
+ * 
+ * @param input αβ轴输入
+ * @param ElAngle 电角度
+ * @return qd_t 返回qd轴
+ */
 qd_t Foc_Park(alphabeta_t input, float ElAngle)
 {
     qd_t output = {0};
@@ -52,7 +74,13 @@ qd_t Foc_Park(alphabeta_t input, float ElAngle)
     return output;
 }
 
-/*帕克逆变换*/
+/**
+ * @brief 帕克逆变换
+ * 
+ * @param input qd轴
+ * @param ElAngle 电角度
+ * @return alphabeta_t 返回αβ轴
+ */
 alphabeta_t FOC_Rev_Park(qd_t input, float ElAngle)
 {
     alphabeta_t output = {0};
@@ -70,6 +98,13 @@ alphabeta_t FOC_Rev_Park(qd_t input, float ElAngle)
 }
 
 /*克拉克逆变换*/
+
+/**
+ * @brief 克拉克逆变换
+ * 
+ * @param input αβ轴
+ * @return abc_t 返回三相
+ */
 abc_t FOC_Rev_Clarke(alphabeta_t input)
 {
     abc_t output = {0};
@@ -86,28 +121,56 @@ abc_t FOC_Rev_Clarke(alphabeta_t input)
 }
 
 
-/*限制角度在0-2PI之间*/
-/*限制角度在0-2PI之间*/
+
+/**
+ * @brief 限制角度在0-2PI之间
+ * 
+ * @param ElAngle 输入角度
+ * @return float 返回角度
+ */
 float Limit_Angle(float ElAngle)
 {
-    if(ElAngle>_2PI){
-        ElAngle -= _2PI;
-    }else if(ElAngle<0){
-        ElAngle += _2PI;
+    while(ElAngle>_2PI||ElAngle<0){
+        if(ElAngle>_2PI){
+            ElAngle -= _2PI;
+        }else if(ElAngle<0){
+            ElAngle += _2PI;
+        }
     }
+
     return ElAngle;
 }
 
-/*机械角度转换为电角度
-MecAngle:机械角度
-pole_pairs：极对数
-返回:电角度
-*/
+
+
+/**
+ * @brief 机械角度转换为电角度
+ * 
+ * @param MecAngle 机械角度
+ * @param pole_pairs pole_pairs：极对数
+ * @return float 电角度
+ */
 float _MecAngle_to_ElAngle(float MecAngle, uint32_t pole_pairs)
 {
     return (float)(MecAngle * pole_pairs);
 }
 
+
+/**
+ * @brief 计算电角度差
+ * 
+ * @param ElAngle1 角度1
+ * @param ElAngle2 角度2
+ * @return float  返回角度差
+ */
+float FOC_ERR(float ElAngle1, float ElAngle2)
+{
+    float err = Limit_Angle(ElAngle1 - ElAngle2 + _2PI);
+
+    if (err > PI)           // 限制误差到 [-π, π]
+        err -= _2PI;
+    return err;
+}
 
 
 

@@ -15,5 +15,6 @@ stm32g473cbt6_foc\foc_sensorless.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\limits.h
 stm32g473cbt6_foc\foc_sensorless.o: other_file\foc\foc_hfi.h
 stm32g473cbt6_foc\foc_sensorless.o: other_file\foc\foc_pid.h
 stm32g473cbt6_foc\foc_sensorless.o: other_file\foc\foc_vf.h
+stm32g473cbt6_foc\foc_sensorless.o: other_file\foc\foc_flux.h
 stm32g473cbt6_foc\foc_sensorless.o: other_file\foc\foc_math.h
 stm32g473cbt6_foc\foc_sensorless.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h

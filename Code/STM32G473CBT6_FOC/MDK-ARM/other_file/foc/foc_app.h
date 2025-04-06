@@ -7,7 +7,6 @@
 
 
 
-
 extern FOC_MOTOR_t FOC_MOTOR;
 
 

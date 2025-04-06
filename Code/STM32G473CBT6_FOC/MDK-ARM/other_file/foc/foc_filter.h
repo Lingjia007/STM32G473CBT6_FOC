@@ -35,9 +35,7 @@ typedef struct{
     float   P;
     float   I;
 
-    float   Err;
     float 	Angle_Err;						        /*角度误差*/
-    float 	Angle_Err_last;				            /*上一次角度误差*/
     float 	Omega;								    /*电角速度*/
     float 	Omega_F;							    /*滤波后的电角速度*/
     float 	Angle;								    /*锁相环计算得到的电角度*/
