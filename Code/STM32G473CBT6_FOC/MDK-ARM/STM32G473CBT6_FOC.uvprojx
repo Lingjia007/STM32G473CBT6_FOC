@@ -735,19 +735,19 @@
           <GroupName>foc</GroupName>
           <Files>
             <File>
-              <FileName>foc_port.c</FileName>
+              <FileName>foc_hw.c</FileName>
               <FileType>1</FileType>
-              <FilePath>.\other_file\foc\foc_port.c</FilePath>
-            </File>
-            <File>
-              <FileName>foc_motor.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\other_file\foc\foc_motor.c</FilePath>
+              <FilePath>.\other_file\foc\foc_hw.c</FilePath>
             </File>
             <File>
               <FileName>foc_app.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\other_file\foc\foc_app.c</FilePath>
+            </File>
+            <File>
+              <FileName>foc_motor.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\other_file\foc\foc_motor.c</FilePath>
             </File>
             <File>
               <FileName>foc_current.c</FileName>
@@ -795,11 +795,6 @@
               <FilePath>.\other_file\foc\foc_vf.c</FilePath>
             </File>
             <File>
-              <FileName>foc_encoder.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\other_file\foc\foc_encoder.c</FilePath>
-            </File>
-            <File>
               <FileName>foc_hall.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\other_file\foc\foc_hall.c</FilePath>
@@ -813,6 +808,16 @@
               <FileName>foc_identify.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\other_file\foc\foc_identify.c</FilePath>
+            </File>
+            <File>
+              <FileName>foc_vbus.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\other_file\foc\foc_vbus.c</FilePath>
+            </File>
+            <File>
+              <FileName>foc_abzenc.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\other_file\foc\foc_abzenc.c</FilePath>
             </File>
             <File>
               <FileName>foc_read.txt</FileName>

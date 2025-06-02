@@ -12,7 +12,6 @@
  */
 
 #include "foc_current.h"
-#include "foc_port.h"
 #include "foc_math.h"
 #include <adc.h>
 
@@ -23,75 +22,81 @@
 #include <delay.h>
 #include <foc_motor.h>
 
+#include <foc_hw.h>
+
 
 
 /**
- * @brief 打开低侧开关, 电机启动时对电容需要进行充电
+ * @brief 电流结构体初始化
  * 
+ * @param foc_cur 
  */
-void FOC_turnOn_LowSide(void)
+
+/**
+ * @brief 电流结构体初始化
+ * 
+ * @param foc_cur 
+ * @param over 电流过流值
+ */
+void FOC_CURRENT_Init(FOC_CURRENT_t *foc_cur, float over)
 {
-    U_H_SET_PWM(0);
-    V_H_SET_PWM(0);
-    W_H_SET_PWM(0);
+    FOC_CURRENT_HW_Init();
+
+    memset(&foc_cur->ad_offset, 0x00, sizeof(foc_cur->ad_offset));
+    memset(&foc_cur->ad_offset_temp, 0x00, sizeof(foc_cur->ad_offset));
+    foc_cur->ad_offset_count = 0;
+
+    foc_cur->over = over;
+
 }
 
-
-/**
- * @brief 电流校准
- * 
- * @param foc_current 
- * @return int 返回0完成 其他未完成
- */
-int FOC_Current_Calib(FOC_CURRENT_t *foc_current)
+void FOC_CURRENT_DeInit(FOC_CURRENT_t *foc_cur)
 {
-    int ret = -1;
-    switch(foc_current->state){
-        case START_CALIB:               
-            FOC_turnOn_LowSide();                   /*拉低PWM输出*/
-            foc_current->charge_cap_ticks = 0;
-            foc_current->calibration_count = 0;
-        
-            foc_current->state = CAP_CAHGE;         /*电容充电中*/
-            break;
-        case CAP_CAHGE:
-            if((foc_current->charge_cap_ticks++)>20000){
+    FOC_CURRENT_HW_DeInit();
 
-                FOC_Port_Pwm_Stop();            /*关闭PWM*/
+    memset(&foc_cur->ad_offset, 0x00, sizeof(foc_cur->ad_offset));
+    memset(&foc_cur->ad_offset_temp, 0x00, sizeof(foc_cur->ad_offset));
 
-                
-                foc_current->mcu_ad_A = 0;
-                foc_current->mcu_ad_B = 0;
-                foc_current->mcu_ad_C = 0;
+    foc_cur->ad_offset_count = 0;
+}
 
-                foc_current->_A_ad_offset = 0;
-                foc_current->_B_ad_offset = 0;
-                foc_current->_C_ad_offset = 0;
+/*电流偏置*/
+/**
+ * @brief 计算静态时电流偏置
+ * 
+ * @param foc_cur 
+ * @return int 返回0计算完成，其他失败
+ */
+int FOC_CURRENT_OffsetCalc(FOC_CURRENT_t *foc_cur)
+{
+    foc_cur->ad_offset_temp.a += foc_cur->mcu_ad.a;
+    foc_cur->ad_offset_temp.b += foc_cur->mcu_ad.b;
+    foc_cur->ad_offset_temp.c += foc_cur->mcu_ad.c;
+    
+    foc_cur->ad_offset_count++;
 
-                foc_current->state = CALIBING;      /*20k频率， 充电1s*/
-            }
-            break;
-        case CALIBING:
-            foc_current->calibration_count++;
-            if((foc_current->calibration_count)>=CALIBRATION_TIMES){   /*校准1s*/
-                
-                foc_current->_A_ad_offset =  foc_current->mcu_ad_A/CALIBRATION_TIMES  -2068;
-                foc_current->_B_ad_offset =  foc_current->mcu_ad_B/CALIBRATION_TIMES -2068;
-                foc_current->_C_ad_offset =  foc_current->mcu_ad_C/CALIBRATION_TIMES -2068;
-                // FOC_CURRENT->_C_ad_offset = 0;
-                printf("ADC校准完成\r\n");
-                printf("_AOffset: %d\r\n", foc_current->_A_ad_offset);
-                printf("_BOffset: %d\r\n", foc_current->_B_ad_offset);
-                printf("_COffset: %d\r\n", foc_current->_C_ad_offset);
+    if(foc_cur->ad_offset_count>=CALIBRATION_TIMES){
+        foc_cur->ad_offset.a =  foc_cur->ad_offset_temp.a/CALIBRATION_TIMES -2068;
+        foc_cur->ad_offset.b =  foc_cur->ad_offset_temp.b/CALIBRATION_TIMES -2068;
+        foc_cur->ad_offset.c =  foc_cur->ad_offset_temp.c/CALIBRATION_TIMES -2068;
 
-                FOC_Port_Pwm_Start(true,true,true,true,true,true);       /*启动PWM*/
-                foc_current->state = START_CALIB; 
-                ret = 0;
-            }
-        default:
-            break;
+        memset(&foc_cur->ad_offset_temp, 0x00, sizeof(foc_cur->ad_offset));
+        foc_cur->ad_offset_count = 0;
+        /*电流为0的时候，AD值是2068  这个值跟硬件设计有关*/
+
+        printf("ad_offset A: %d\r\n", (int)foc_cur->ad_offset.a);
+        printf("ad_offset B: %d\r\n", (int)foc_cur->ad_offset.b);
+        printf("ad_offset C: %d\r\n", (int)foc_cur->ad_offset.c);
+
+        if(fabsf(foc_cur->ad_offset.b)>100||fabsf(foc_cur->ad_offset.a)>100){
+            printf("ADC电流传感器偏置有问题!!!\r\n");
+            while(1);
+        }
+
+        return 0;
+    }else{
+        return -1;
     }
-    return ret;
 }
 
 
@@ -103,27 +108,23 @@ int FOC_Current_Calib(FOC_CURRENT_t *foc_current)
  * @return true 过流
  * @return false 未过流
  */
-bool FOC_Current_Over(FOC_CURRENT_t *FOC_CURRENT, qd_t I_qd)
+bool FOC_CURRENT_Over(FOC_CURRENT_t *foc_cur, qd_t I_qd)
 {
-    if(fabsf(I_qd.q)>FOC_CURRENT->over||fabsf(I_qd.d)>FOC_CURRENT->over){
-        FOC_CURRENT->cur_over_count+=1;
+    if(fabsf(I_qd.q)>foc_cur->over||fabsf(I_qd.d)>foc_cur->over){
+        foc_cur->cur_over_count+=1;
     }else{
-        if(FOC_CURRENT->cur_over_count>0){
-            FOC_CURRENT->cur_over_count--;
+        if(foc_cur->cur_over_count>0){
+            foc_cur->cur_over_count--;
         }
     }
 
-    if(FOC_CURRENT->cur_over_count>2){
-        FOC_CURRENT->cur_over_count = 0;
+    if(foc_cur->cur_over_count>2){
+        foc_cur->cur_over_count = 0;
         return true;
     }else{
         return false;
     }
 }
-/*电流的变化率*/
-
-
-
 
 
 

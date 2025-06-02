@@ -47,7 +47,7 @@ static void FOC_Motor_Clear(FOC_MOTOR_t *foc_motor)
     foc_motor->foc_var.I_qd_ref = qd_NULL;
 
     /*关闭PWM*/
-    FOC_Port_Pwm_Stop();
+    FOC_PWM_StopALL(&foc_motor->pwm);
 }
 
 /**
@@ -115,27 +115,15 @@ void Motor_SL_RUN(FOC_MOTOR_t *foc_motor)
     /*克拉克变换*/
     I_alphabeta  = FOC_Clarke(Iabc);
     
-    FOC_ENC_Angle_Calc(&foc_motor->enc);
+    FOC_ABZENC_Angle_Calc(&foc_motor->enc);
 
     /*进入无感观测*/
     I_alphabeta = FOC_SL_RUN(&foc_motor->sensorless, I_alphabeta, Last_Ualphabeta, foc_motor->target_speed);
     ElAngle = foc_motor->sensorless.speed.ElAngle;
 
-    // if(foc_motor->enc1){
-    //     FOC_ENC_Angle_Calc(&foc_motor->enc);
-    //     ElAngle = foc_motor->enc.speed.ElAngle;
-    // }
+    /*计算两个观测器之间的角度误差*/
     // ElAngle = foc_motor->enc.speed.ElAngle;
-
-    // foc_sl->err = FOC_ERR(Limit_Angle(ElAngle), Limit_Angle(foc_sl->flux.speed.ElAngle));    /*计算两个观测器之间的角度误差*/
-
-    /*无感速度错误根据过流来判断, 需要清除三环参数，否则会反复过流*/
-    // if(FOC_SL_Speed_ERR(foc_sl, foc_motor->foc_var.I_qd)){       
-    //     PID_Clear(&foc_motor->pid_cur_iq);
-    //     PID_Clear(&foc_motor->pid_cur_id);
-    //     PID_Clear(&foc_motor->pid_speed);
-    // }
-
+    // foc_sl->err = FOC_ERR(Limit_Angle(ElAngle), Limit_Angle(foc_sl->flux.speed.ElAngle));    
 
     /*帕克变换*/
     In = Foc_Park(I_alphabeta, ElAngle);
@@ -144,6 +132,7 @@ void Motor_SL_RUN(FOC_MOTOR_t *foc_motor)
     foc_motor->pid_cur_iq.SetPoint = foc_motor->foc_var.I_qd_ref.q;
     foc_motor->pid_cur_id.SetPoint = foc_motor->foc_var.I_qd_ref.d;
 
+    /*电流环PID*/
     Out.q = PID_Position_ctrl(&foc_motor->pid_cur_iq,  In.q);
     Out.d = PID_Position_ctrl(&foc_motor->pid_cur_id,  In.d) + foc_sl->d_bias;
 
@@ -183,13 +172,13 @@ void Motor_SL_RUN(FOC_MOTOR_t *foc_motor)
     }
 
     // Out = foc_sl->vf.Uqd;
+    // Out.q = foc_sl->vf.Uqd.q;
     FOC_PWM_Run(&foc_motor->pwm, Out, ElAngle);
 
     /*计算三相反电动势*/
 
     /*保存参数*/
     foc_motor->foc_var.speed = foc_motor->sensorless.speed;
-    // foc_motor->foc_var.speed = foc_motor->enc.speed;
     foc_motor->foc_var.I_abc = Iabc;
     foc_motor->foc_var.U_qd = foc_motor->pwm.Uqd;
     foc_motor->foc_var.I_qd = In;
@@ -208,26 +197,23 @@ void Motor_ABZ_ENC_RUN(FOC_MOTOR_t *foc_motor)
     abc_t Iabc = {0};
     float ElAngle = 0.0f;
     alphabeta_t I_alphabeta = {0};
-    /*速度环控制*/
-    foc_motor->pid_cur_iq.SetPoint = foc_motor->foc_var.I_qd_ref.q;
-    foc_motor->pid_cur_id.SetPoint = foc_motor->foc_var.I_qd_ref.d;
 
     /*更新电流*/
     Iabc = foc_motor->current.I_abc;
     /*克拉克变换*/
     I_alphabeta  = FOC_Clarke(Iabc);
              
-    ElAngle = FOC_ENC_Angle_Calc(&foc_motor->enc);
-
-    //FOC_SMO_Angle_Calc(smo, I_alphabeta, Last_Ualphabeta); 
+    ElAngle = FOC_ABZENC_Angle_Calc(&foc_motor->enc);
 
     /*帕克变换*/
     In = Foc_Park(I_alphabeta, ElAngle);
+
+    /*电流环PID*/
+    foc_motor->pid_cur_iq.SetPoint = foc_motor->foc_var.I_qd_ref.q;
+    foc_motor->pid_cur_id.SetPoint = foc_motor->foc_var.I_qd_ref.d;
     Out.q = PID_Position_ctrl(&foc_motor->pid_cur_iq,  In.q);
     Out.d = PID_Position_ctrl(&foc_motor->pid_cur_id,  In.d);
 
-   // Out = foc_motor->sensorless.vf.Uqd;
-   //Out.q = foc_motor->sensorless.vf.Uqd.q;
     FOC_PWM_Run(&foc_motor->pwm, Out, ElAngle);
 
     /*保存参数*/
@@ -236,6 +222,35 @@ void Motor_ABZ_ENC_RUN(FOC_MOTOR_t *foc_motor)
     foc_motor->foc_var.U_qd = foc_motor->pwm.Uqd;
     foc_motor->foc_var.I_qd = In;
     foc_motor->foc_var.I_alphabeta = I_alphabeta;
+}
+
+/**
+ * @brief ABZ编码器校准
+ * 
+ * @param foc_motor 
+ */
+void Motor_ABZ_ENC_CALIB(FOC_MOTOR_t *foc_motor)
+{
+    qd_t Out = {0, 0.5f};
+
+    float ElAngle = 0.0f;
+
+    FOC_SENSORLESS_t *foc_sl = &foc_motor->sensorless;
+    FOC_ABZENC_t *enc = &foc_motor->enc;
+    
+    enc->PhaseShift = 0;
+    foc_sl->sta = VF_STA;       /*设置为无感的VF运行*/
+    FOC_ABZENC_Angle_Calc(&foc_motor->enc);
+
+    if(enc->align){
+        ElAngle = 0;
+    }else{
+        
+        FOC_VF_Angle_Calc(&foc_sl->vf);
+        ElAngle = foc_sl->vf.speed.ElAngle;
+    }
+
+    FOC_PWM_Run(&foc_motor->pwm, Out, ElAngle);
 }
 
 /**
@@ -250,9 +265,6 @@ void Motor_HALL_RUN(FOC_MOTOR_t *foc_motor)
     abc_t Iabc = {0};
     float ElAngle = 0.0f;
     alphabeta_t I_alphabeta = {0};
-    /*速度环控制*/
-    foc_motor->pid_cur_iq.SetPoint = foc_motor->foc_var.I_qd_ref.q;
-    foc_motor->pid_cur_id.SetPoint = foc_motor->foc_var.I_qd_ref.d;
 
     /*更新电流*/
     Iabc = foc_motor->current.I_abc;
@@ -261,15 +273,15 @@ void Motor_HALL_RUN(FOC_MOTOR_t *foc_motor)
              
     ElAngle = FOC_HALL_Angle_Calc(&foc_motor->hall);
 
-    //FOC_SMO_Angle_Calc(smo, I_alphabeta, Last_Ualphabeta); 
-
     /*帕克变换*/
     In = Foc_Park(I_alphabeta, ElAngle);
+
+    /*电流环PID*/
+    foc_motor->pid_cur_iq.SetPoint = foc_motor->foc_var.I_qd_ref.q;
+    foc_motor->pid_cur_id.SetPoint = foc_motor->foc_var.I_qd_ref.d;
     Out.q = PID_Position_ctrl(&foc_motor->pid_cur_iq,  In.q);
     Out.d = PID_Position_ctrl(&foc_motor->pid_cur_id,  In.d);
 
-    //Out = foc_motor->sensorless.vf.Uqd;
-    //Out.q = foc_motor->sensorless.vf.Uqd.q;
     FOC_PWM_Run(&foc_motor->pwm, Out, ElAngle);
     
     /*保存参数*/
@@ -291,38 +303,27 @@ void FOC_Motor_Run(FOC_MOTOR_t *foc_motor)
 
     switch(state){
         case MOTOR_IDLE:  /*空闲状态*/
-            Motor_NextState(foc_motor, MOTOR_IDLE_START);             /*跳转到空闲启动*/
+            FOC_PWM_StopALL(&foc_motor->pwm);                           /*关闭所有PWM通道*/
+            Motor_NextState(foc_motor, MOTOR_IDLE_START);               /*跳转到空闲启动*/
             printf("IDLE\r\n");    
             break;
         case MOTOR_IDLE_START:    
-            if(0==FOC_Current_Calib(&foc_motor->current)){
-                FOC_Port_Pwm_Stop();
-                // FOC_Port_Pwm_Start(true, true, true, true, true, true);
-                Motor_NextState(foc_motor, MOTOR_CLEAR);        /*跳转到电容充电*/
+            if(0==FOC_CURRENT_OffsetCalc(&foc_motor->current)){
+                FOC_PWM_StartAll(&foc_motor->pwm);                      /*打开所有PWM通道*/
+                Motor_NextState(foc_motor, MOTOR_CLEAR);        
                 printf("IDLE_START\r\n"); 
             }           
             break;   
-        case MOTOR_IDENTIFY:    
-                if(FOC_Identify_R_QD(&foc_motor->iden, 1.0f, foc_motor->current.I_abc, &foc_motor->pwm)){
-                    Motor_NextState(foc_motor, MOTOR_CLEAR);
-                }
+        case MOTOR_IDENTIFY:   
+                /*参数辨识做的不好, 暂时不用*/
 
-                // if(FOC_Identify_R(&foc_motor->iden, 1.0f, foc_motor->current.I_abc)){
-                //     Motor_NextState(foc_motor, MOTOR_CLEAR);
-                // }
-                
-                // if(FOC_Identify_L(&foc_motor->iden, 0.5f, foc_motor->current.I_abc)){
-                //     Motor_NextState(foc_motor, MOTOR_CLEAR);
-                // }
-                // if(FOC_Identify_L_QD(&foc_motor->iden, 2.5f, foc_motor->current.I_abc, &foc_motor->pwm)){
-                //     Motor_NextState(foc_motor, MOTOR_CLEAR);
-                // }
-                foc_motor->foc_var.I_abc = foc_motor->current.I_abc;
             break;      
         case MOTOR_CLEAR:
             FOC_Motor_Clear(foc_motor);
-            FOC_Port_Pwm_Start(true,true,true,true,true,true);                                               /*打开PWM*/
-            Motor_NextState(foc_motor, MOTOR_START);                                  /*跳转到启动*/
+
+            FOC_PWM_StartAll(&foc_motor->pwm);                                  /*打开所有PWM通道*/
+                            
+            Motor_NextState(foc_motor, MOTOR_START);                            /*跳转到启动*/
             printf("CLEAR\r\n"); 
             break;
 
@@ -345,6 +346,10 @@ void FOC_Motor_Run(FOC_MOTOR_t *foc_motor)
                 Motor_Run_Open(foc_motor);
             }
             break;
+        
+        case MOTOR_ABZENC_CALIB:
+            Motor_ABZ_ENC_CALIB(foc_motor);
+            break;
         case MOTOR_HALL_RUN:
             /*霍尔传感器运行*/
             Motor_HALL_RUN(foc_motor);
@@ -364,9 +369,9 @@ void FOC_Motor_Run(FOC_MOTOR_t *foc_motor)
 void FOC_Motor_Speed_Calc(FOC_MOTOR_t *foc_motor, float Ts)
 {
     FOC_Sensorless_Speed_Cale(&foc_motor->sensorless, Ts);                   /*无感速度计算*/
-    FOC_ENC_Speed_Calc_M(&foc_motor->enc, Ts);                               /*编码器M法速度计算*/
 
-    // FOC_Hall_Speed_Calc(&foc_motor->hall);                                  /*霍尔传感器计算速度*/
+    FOC_ABZENC_Speed_Calc_M(&foc_motor->enc, Ts);                            /*编码器M法速度计算*/
+    FOC_Hall_Speed_Calc(&foc_motor->hall);                                   /*霍尔传感器计算速度*/
 }
 
 /**
@@ -376,17 +381,16 @@ void FOC_Motor_Speed_Calc(FOC_MOTOR_t *foc_motor, float Ts)
  */
 void FOC_Motor_Speed_Ctrl(FOC_MOTOR_t *foc_motor)
 {
-
+    /*获取目标速度*/
     foc_motor->pid_speed.SetPoint = foc_motor->target_speed;
 
+    /*获取当前速度*/
     float speed = foc_motor->foc_var.speed.AvrMecSpeed;
 
-    if(fabsf(speed)>15000){
-    //    foc_motor->target_speed  = -foc_motor->target_speed;
-    }
-
+    /*速度环的输出值作为电流环的目标值*/
     foc_motor->foc_var.I_qd_ref.q = PID_Position_ctrl(&foc_motor->pid_speed, speed);
-    foc_motor->foc_var.I_qd_ref.d = 0.00001f;       /*不能设置为0, 为了避免pid函数里进入退饱和*/
+
+    foc_motor->foc_var.I_qd_ref.d = 0.00001f;                       /*不能设置为0, 为了避免pid函数里进入退饱和*/
 
 }
 

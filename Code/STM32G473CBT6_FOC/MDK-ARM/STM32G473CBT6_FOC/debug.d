@@ -54,11 +54,9 @@ stm32g473cbt6_foc\debug.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdlib.h
 stm32g473cbt6_foc\debug.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
 stm32g473cbt6_foc\debug.o: ./other_file/foc/foc_app.h
 stm32g473cbt6_foc\debug.o: ./other_file/foc/foc_motor.h
-stm32g473cbt6_foc\debug.o: ./other_file/foc/foc_port.h
-stm32g473cbt6_foc\debug.o: ../Core/Inc/tim.h
+stm32g473cbt6_foc\debug.o: ./other_file/foc/foc_identify.h
 stm32g473cbt6_foc\debug.o: ./other_file/foc/foc_type.h
 stm32g473cbt6_foc\debug.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdbool.h
-stm32g473cbt6_foc\debug.o: ./other_file/foc/foc_identify.h
 stm32g473cbt6_foc\debug.o: ./other_file/foc/foc_filter.h
 stm32g473cbt6_foc\debug.o: ./other_file/dsp_m4/Include/arm_math.h
 stm32g473cbt6_foc\debug.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\math.h
@@ -72,8 +70,9 @@ stm32g473cbt6_foc\debug.o: ./other_file/foc/foc_sensorless.h
 stm32g473cbt6_foc\debug.o: ./other_file/foc/foc_smo.h
 stm32g473cbt6_foc\debug.o: ./other_file/foc/foc_vf.h
 stm32g473cbt6_foc\debug.o: ./other_file/foc/foc_flux.h
-stm32g473cbt6_foc\debug.o: ./other_file/foc/foc_encoder.h
+stm32g473cbt6_foc\debug.o: ./other_file/foc/foc_abzenc.h
 stm32g473cbt6_foc\debug.o: ./other_file/foc/foc_hall.h
+stm32g473cbt6_foc\debug.o: ./other_file/foc/foc_vbus.h
 stm32g473cbt6_foc\debug.o: ./other_file/foc/foc_math.h
 stm32g473cbt6_foc\debug.o: ./other_file/usb/USB_APP/usbd_cdc_if.h
 stm32g473cbt6_foc\debug.o: ./other_file/usb/STM32_USB_Device_Library/Class/CDC/Inc/usbd_cdc.h

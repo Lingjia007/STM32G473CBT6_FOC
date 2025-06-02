@@ -31,8 +31,8 @@ typedef struct
 
 void FOC_PWM_Init(FOC_PWM_t *foc_pwm, uint32_t Tpwm, float power);
 void FOC_PWM_Run(FOC_PWM_t *foc_pwm, qd_t Uqd, float ElAngle);
-
-
+void FOC_PWM_StartAll(FOC_PWM_t *foc_pwm);
+void FOC_PWM_StopALL(FOC_PWM_t *foc_pwm);
 
 
 

@@ -17,7 +17,9 @@
 #include <bsp.h>
 #include <stdint.h>
 
+#include <foc_hw.h>
 
+#include <foc_vbus.h>
 
 
 #if 1
@@ -125,7 +127,7 @@ FOC_MOTOR_t FOC_MOTOR = {
     },
 
     .enc = {
-        .PhaseShift = -3.802737f +0.0621f,
+        .PhaseShift = -5.5207963f,
     },
 
     /*无感设置*/
@@ -134,7 +136,7 @@ FOC_MOTOR_t FOC_MOTOR = {
         .hfi_vol_ref = 0.5f,                        /*高频注入电压*/     
         .d_bias_vol = 0.2f,                         /*d轴偏置电压*/
 
-        .vf.k = 0.0518748574f,                      /*vf强拖系数*/
+        .vf.k = 0.0518748574f/2.0f,                 /*vf强拖系数*/
 
         .up_smo = 2000.0f,                          /*切入滑模的速度*/
         .smo_down = 1800.0f,                        /*切出滑模的速度*/
@@ -459,14 +461,7 @@ FOC_MOTOR_t FOC_MOTOR = {
 };
 
 #endif
-#if 0
-/*****
- * 
- * 
- * 
- * 
- */
-#endif
+
 
 /**
  * @brief FOC初始化
@@ -490,41 +485,46 @@ void FOC_Init(void)
     printf("htim1_period: %d  htim1_freq: %d\r\n", htim1_period, htim1_freq);
     printf("htim6_period: %d  htim6_freq: %d\r\n", htim6_period, htim6_freq);
 
-    FOC_Motor_Init(&FOC_MOTOR);
+   
 
-    FOC_PWM_Init(&FOC_MOTOR.pwm, htim1_period, FOC_MOTOR.power);
-
-
-    FOC_Identify_Init(&FOC_MOTOR.iden, htim1_period/2, FOC_MOTOR.power, 1.0f/htim1_freq);
- 
-    FOC_ENC_Init(&FOC_MOTOR.enc, htim3_period, FOC_MOTOR.pole_pairs);
-
-    FOC_HALL_Init(&FOC_MOTOR.hall,  htim5_freq*htim5_period, htim1_freq, FOC_MOTOR.pole_pairs);
     
-    FOC_Sensorless_Init(&FOC_MOTOR.sensorless, R, L, htim1_freq, FOC_MOTOR.pole_pairs, IQD_OVER);
+
+    
+    
+
+    // FOC_Identify_Init(&FOC_MOTOR.iden, htim1_period/2, FOC_MOTOR.power, 1.0f/htim1_freq);
+ 
+    
+
+    
+    
+    
 
     PID_Init(&FOC_MOTOR.pid_cur_iq,     htim1_freq);
     PID_Init(&FOC_MOTOR.pid_cur_id,     htim1_freq);
     PID_Init(&FOC_MOTOR.pid_speed,      htim6_freq);
     PID_Init(&FOC_MOTOR.pid_speed_pos,  htim6_freq);
+
+    FOC_Motor_Init(&FOC_MOTOR);
+
+    FOC_VBUS_Init(&FOC_MOTOR.vbus);
+
+    FOC_CURRENT_Init(&FOC_MOTOR.current, IQD_OVER);
+
+    FOC_ABZENC_Init(&FOC_MOTOR.enc, htim3_period, FOC_MOTOR.pole_pairs);
+
+    FOC_HALL_Init(&FOC_MOTOR.hall,  htim5_freq*htim5_period, htim1_freq, FOC_MOTOR.pole_pairs);
+
+    FOC_Sensorless_Init(&FOC_MOTOR.sensorless, R, L, htim1_freq, FOC_MOTOR.pole_pairs, IQD_OVER);
+
+    FOC_PWM_Init(&FOC_MOTOR.pwm, htim1_period, FOC_MOTOR.power);
+
+    HAL_Delay(1000);        /*让电容冲一下电*/
 }
 
-/**
- * @brief FOC启动
- * 
- */
-void FOC_Start(void)
+void FOC_DeInit(void)
 {
-    FOC_Port_Start();
-}
 
-/**
- * @brief FOC停止
- * 
- */
-void FOC_Stop(void)
-{
-    FOC_Port_Stop();
 }
 
 
@@ -536,15 +536,16 @@ extern void Foc_Current_Refresh(FOC_MOTOR_t *foc_motor);
  */
 void FOC_App_Run(void)
 {
-
-    
-
     HAL_TIM_OC_Stop_IT(&htim1, TIM_CHANNEL_4);              /*关闭捕获中断*/
+
+    /*母线电压检测*/
+    FOC_VBUS_Protect(&FOC_MOTOR.vbus);
+
     /*更新电流*/
-    Foc_Current_Refresh(&FOC_MOTOR);
+    FOC_CURRENT_Update(&FOC_MOTOR.current);
     
     /*电机状态机运行*/
-     FOC_Motor_Run(&FOC_MOTOR);
+    FOC_Motor_Run(&FOC_MOTOR);
 
     HAL_TIM_OC_Start_IT(&htim1, TIM_CHANNEL_4);             /*打开捕获中断*/
 }

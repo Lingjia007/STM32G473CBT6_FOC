@@ -3,7 +3,7 @@
 
 #include <stdint.h>
 
-#include  "foc_port.h"
+
 #include  "foc_identify.h"
 #include  "foc_pwm.h"
 #include  "foc_current.h"
@@ -12,9 +12,10 @@
 #include  "foc_hfi.h"
 #include  "foc_filter.h"
 #include  "foc_sensorless.h"
-#include  "foc_encoder.h"
+#include  "foc_abzenc.h"
 #include  "foc_hall.h"
 #include  "foc_flux.h"
+#include  "foc_vbus.h"
 
 typedef enum
 {
@@ -28,6 +29,8 @@ typedef enum
     MOTOR_ENC_RUN,                      /*编码器运行*/
     MOTOR_SL_RUN,                       /*无感运行*/
     MOTOR_ZERO_ALIGN,                   /*零点对齐*/
+
+    MOTOR_ABZENC_CALIB,                 /*ABZ编码器校准*/
 }MOTOR_State_t;
 
 
@@ -47,9 +50,9 @@ typedef struct
     uint32_t        pole_pairs;             /*极对数*/
     float           power;                  /*供电电压*/
 
-    FOC_ENC_t enc;                          /*编码器*/
+    FOC_ABZENC_t enc;                          /*编码器*/
     FOC_HALL_t hall;                        /*霍尔编码器*/
-    bool enc1;
+ 
     FOC_SENSORLESS_t sensorless;            /*无感*/
 
     FOC_PID_t        pid_cur_iq;            /*电流PID Iq*/
@@ -61,6 +64,7 @@ typedef struct
     FOC_PWM_t        pwm;                   /*pwm输出结构体*/
     FOC_CURRENT_t    current;               /*电流检测*/
     FOC_IDENTIFY_t   iden;
+    FOC_VBUS_t       vbus;
 
 }FOC_MOTOR_t;
 

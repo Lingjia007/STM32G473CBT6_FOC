@@ -43,7 +43,7 @@ void FOC_Sensorless_Init(FOC_SENSORLESS_t *foc_sl, float Rs, float Ls, float fre
     FOC_VF_Init(&foc_sl->vf, pole_pairs, 1.0f/freq);
 
     foc_sl->Iqd_over = Iqd_over;
-    foc_sl->sta = FLUX_STA;
+    foc_sl->sta = HFI_STA;
 }
 
 
@@ -248,14 +248,14 @@ alphabeta_t FOC_SL_RUN(FOC_SENSORLESS_t *foc_sl, alphabeta_t I_alphabeta, alphab
             I_alphabeta = hfi->alphabeta_f;                             /*提取低频固定轴坐标系电流*/
             foc_sl->Observer = HFI_OBS;                                 /*使用高频注入观测器*/
             FOC_SMO_Angle_Calc(smo, I_alphabeta, Last_Ualphabeta);      /*计算滑模角度*/
-            FOC_FLUX_Angle_Calc(flux, Last_Ualphabeta, I_alphabeta); 
+            // FOC_FLUX_Angle_Calc(flux, Last_Ualphabeta, I_alphabeta); 
             break;
 
         case SMO_STA:
             /*计算滑模*/
             foc_sl->Observer = SMO_OBS;                                 /*使用滑模观测器*/
             FOC_SMO_Angle_Calc(smo, I_alphabeta, Last_Ualphabeta);      /*计算滑模角度*/
-            FOC_FLUX_Angle_Calc(flux, Last_Ualphabeta, I_alphabeta); 
+            // FOC_FLUX_Angle_Calc(flux, Last_Ualphabeta, I_alphabeta); 
 
             break;
         case FLUX_STA:
@@ -291,8 +291,7 @@ alphabeta_t FOC_SL_RUN(FOC_SENSORLESS_t *foc_sl, alphabeta_t I_alphabeta, alphab
             break;
     }
 
-    // foc_sl->err = FOC_ERR(foc_sl->smo.speed.ElAngle, foc_sl->hfi.speed.ElAngle);    /*计算两个观测器之间的角度误差*/
-
+    foc_sl->err = FOC_ERR(foc_sl->smo.speed.ElAngle, foc_sl->hfi.speed.ElAngle);    /*计算两个观测器之间的角度误差*/
     /*高频注入-滑模切换*/
     FOC_SL_HFI_SMO_SW(foc_sl, foc_sl->speed.AvrMecSpeed); 
 

@@ -14,15 +14,11 @@ void BSP_Init(void)
 
     MX_USB_Device_Init();
 
-    CC6920SO_Init();
-
-    // delay_ms(3000);
-
     printf("BSP_Init: OK\r\n");
 
 
     FOC_Init();
-    FOC_Start();
+   
 
     
 }

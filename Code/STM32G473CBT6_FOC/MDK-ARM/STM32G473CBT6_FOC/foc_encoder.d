@@ -12,6 +12,8 @@ stm32g473cbt6_foc\foc_encoder.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\math.h
 stm32g473cbt6_foc\foc_encoder.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\float.h
 stm32g473cbt6_foc\foc_encoder.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\limits.h
 stm32g473cbt6_foc\foc_encoder.o: other_file\foc\foc_port.h
+stm32g473cbt6_foc\foc_encoder.o: other_file\foc\foc_math.h
+stm32g473cbt6_foc\foc_encoder.o: other_file\foc\foc_hw.h
 stm32g473cbt6_foc\foc_encoder.o: ../Core/Inc/tim.h
 stm32g473cbt6_foc\foc_encoder.o: ../Core/Inc/main.h
 stm32g473cbt6_foc\foc_encoder.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal.h
@@ -49,7 +51,6 @@ stm32g473cbt6_foc\foc_encoder.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_h
 stm32g473cbt6_foc\foc_encoder.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_tim_ex.h
 stm32g473cbt6_foc\foc_encoder.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart.h
 stm32g473cbt6_foc\foc_encoder.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart_ex.h
-stm32g473cbt6_foc\foc_encoder.o: ./other_file/system_m4/sys.h
-stm32g473cbt6_foc\foc_encoder.o: ../Drivers/CMSIS/Include/core_cm4.h
-stm32g473cbt6_foc\foc_encoder.o: other_file\foc\foc_math.h
+stm32g473cbt6_foc\foc_encoder.o: ./other_file/foc/foc_current.h
+stm32g473cbt6_foc\foc_encoder.o: ./other_file/foc/foc_hall.h
 stm32g473cbt6_foc\foc_encoder.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h

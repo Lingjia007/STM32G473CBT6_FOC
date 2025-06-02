@@ -1,4 +1,5 @@
 stm32g473cbt6_foc\foc_vbus.o: other_file\foc\foc_vbus.c
+stm32g473cbt6_foc\foc_vbus.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h
 stm32g473cbt6_foc\foc_vbus.o: other_file\foc\foc_vbus.h
 stm32g473cbt6_foc\foc_vbus.o: other_file\foc\foc_type.h
 stm32g473cbt6_foc\foc_vbus.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
@@ -49,3 +50,8 @@ stm32g473cbt6_foc\foc_vbus.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_
 stm32g473cbt6_foc\foc_vbus.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_tim_ex.h
 stm32g473cbt6_foc\foc_vbus.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart.h
 stm32g473cbt6_foc\foc_vbus.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart_ex.h
+stm32g473cbt6_foc\foc_vbus.o: other_file\foc\foc_hw.h
+stm32g473cbt6_foc\foc_vbus.o: ../Core/Inc/tim.h
+stm32g473cbt6_foc\foc_vbus.o: ./other_file/foc/foc_current.h
+stm32g473cbt6_foc\foc_vbus.o: ./other_file/foc/foc_abzenc.h
+stm32g473cbt6_foc\foc_vbus.o: ./other_file/foc/foc_hall.h

@@ -29,6 +29,22 @@ typedef enum{
 #define CUR_IDEN_COUNT          10000        /*电流采集1000次*/
 
 typedef struct{
+
+    MOVE_FILTER_t filter;       /*滑动滤波器*/
+
+    /*直流电压注入法测电阻*/
+    float Rs;                   /*相电阻*/
+     
+    /*阶跃信号*/
+    float times;             /*电流稳定时间*/
+    uint32_t cnt;               /*采集次数*/
+    qd_t Iqd1;
+    qd_t Iqd2;
+    qd_t Iqdsum;
+    qd_t Lqd_cnt;
+    qd_t Lqd;
+
+
     float  Line_R;              /*线电阻*/
     float  Line_L;              /*线电感*/
 
@@ -76,5 +92,10 @@ bool FOC_Identify_L(FOC_IDENTIFY_t *iden, float U, abc_t Iabc);
 bool FOC_Identify_L_QD(FOC_IDENTIFY_t *iden, float U, abc_t I, FOC_PWM_t *foc_pwm);
 
 bool FOC_Identify_R_QD(FOC_IDENTIFY_t *iden, float U, abc_t I, FOC_PWM_t *foc_pwm);
+
+void FOC_DC_V_Identify_R(FOC_IDENTIFY_t *iden, float U, abc_t I);
+
+
+bool FOC_Identify_ByStep_L_QD(FOC_IDENTIFY_t *iden, float U, abc_t I, FOC_PWM_t *foc_pwm);
 
 #endif

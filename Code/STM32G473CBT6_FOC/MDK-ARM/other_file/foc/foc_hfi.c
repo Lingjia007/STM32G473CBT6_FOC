@@ -4,7 +4,7 @@
  * @author      哔哩哔哩-Rebron大侠
  * @version     V0.0
  * @date        2025-01-11
- * @brief       高频注入相关代码
+ * @brief       高频注入相关代码 采用的是方波高频注入
  * @license     MIT License
  *              Copyright (c) 2025 Reborn大侠
  *              允许任何人使用、复制、修改和分发该代码，但需保留此版权声明。
@@ -240,12 +240,12 @@ void FOC_HFI_Angle_Calc(FOC_HFI_t *hfi, alphabeta_t alphabeta)
     // hfi->Ld = hfi->hfi_vol *arm_cos_f32(hfi->speed.ElAngle)/ (alphabeta_Ih.alpha/hfi->hfi_run_freq);
 
     /*帕克变换 得到高频qd轴电流*/
-    hfi->Iqd_hf = Foc_Park(hfi->alphabeta_h, hfi->speed.ElAngle);
-    float Id_t=0;
-    if(hfi->Iqd_hf.d > hfi->Iqd_last.d){
-        Id_t = (hfi->Iqd_hf.d - hfi->Iqd_last.d) * hfi->hfi_run_freq;
-        hfi->Ld = hfi->hfi_vol_ref / Id_t *1000000.0f;
-    }
+    // hfi->Iqd_hf = Foc_Park(hfi->alphabeta_h, hfi->speed.ElAngle);
+    // float Id_t=0;
+    // if(hfi->Iqd_hf.d > hfi->Iqd_last.d){
+    //     Id_t = (hfi->Iqd_hf.d - hfi->Iqd_last.d) * hfi->hfi_run_freq;
+    //     hfi->Ld = hfi->hfi_vol_ref / Id_t *1000000.0f;
+    // }
 
 
     // hfi->speed.ElAngle = Limit_Angle(hfi->pll.Theta + PI);

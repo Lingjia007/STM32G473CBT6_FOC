@@ -13,11 +13,8 @@
 
 
 #include "foc_pwm.h"
-#include "foc_port.h"
-
-
+#include "foc_hw.h"
 #include "foc_math.h"
-
 #include "stdlib.h"
 
 /*
@@ -397,7 +394,7 @@ static void VectorActionTime(FOC_PWM_t *foc_pwm, uint8_t sector, alphabeta_t alp
  * @param U_qd qd轴电压
  * @param angle_el 电角度
  */
-static void FOC_Set_SVPWM(FOC_PWM_t *foc_pwm, qd_t U_qd, float angle_el)
+static void FOC_RUN_SVPWM(FOC_PWM_t *foc_pwm, qd_t U_qd, float angle_el)
 {
     uint8_t N;
     alphabeta_t input = {0};
@@ -417,7 +414,7 @@ static void FOC_Set_SVPWM(FOC_PWM_t *foc_pwm, qd_t U_qd, float angle_el)
  * @param U_qd qd轴电压
  * @param angle_el 电角度
  */
-void FOC_Set_SPWM(FOC_PWM_t *foc_pwm, qd_t U_qd, float angle_el)
+void FOC_RUN_SPWM(FOC_PWM_t *foc_pwm, qd_t U_qd, float angle_el)
 {
     abc_t output             = {0};
     alphabeta_t input        = {0};
@@ -456,11 +453,12 @@ void FOC_PWM_Run(FOC_PWM_t *foc_pwm, qd_t Uqd, float ElAngle)
     foc_pwm->Uqd = Uqd;
     
     /*使用svpwm*/
-    FOC_Set_SVPWM(foc_pwm, Uqd, ElAngle);
+    FOC_RUN_SVPWM(foc_pwm, Uqd, ElAngle);
 
     /*使用spwm*/
-    // FOC_Set_SPWM(foc_pwm, Uqd, ElAngle);
+    // FOC_RUN_SPWM(foc_pwm, Uqd, ElAngle);
 }
+
 
 /**
  * @brief FOC SVWPM初始化
@@ -476,12 +474,33 @@ void FOC_PWM_Init(FOC_PWM_t *foc_pwm, uint32_t Tpwm, float power)
 
     foc_pwm->K = 1.0f;
 
-    /*开启定时器的周期中断*/
-    HAL_TIM_Base_Start_IT(&htim1);
-    /*输出PWM比较中断*/
-    HAL_TIM_OC_Start_IT(&htim1, TIM_CHANNEL_4);
+    FOC_PWM_HW_Init();
+
+    FOC_PWM_StartAll(foc_pwm);
+}
+void FOC_PWM_DeInit(FOC_PWM_t *foc_pwm)
+{
+    FOC_PWM_HW_DeInit();
+    FOC_PWM_HW_ON_OFF(false, false, false, false, false, false);
+
+    FOC_PWM_StopALL(foc_pwm);
 }
 
+/**
+ * @brief 打开PWM所有通道
+ * 
+ * @param foc_pwm 
+ */
+void FOC_PWM_StartAll(FOC_PWM_t *foc_pwm)
+{
+    FOC_PWM_HW_ON_OFF(true, true, true, true, true, true);
+}
+
+/**关闭PWM所有通道 */
+void FOC_PWM_StopALL(FOC_PWM_t *foc_pwm)
+{
+    FOC_PWM_HW_ON_OFF(false, false, false, false, false, false);
+}
 
 
 

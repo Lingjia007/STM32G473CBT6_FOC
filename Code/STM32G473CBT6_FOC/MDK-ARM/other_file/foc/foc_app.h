@@ -11,8 +11,6 @@ extern FOC_MOTOR_t FOC_MOTOR;
 
 
 extern void FOC_Init(void);
-extern void FOC_Stop(void);
-extern void FOC_Start(void);
 
 extern void FOC_App_Run(void);
 

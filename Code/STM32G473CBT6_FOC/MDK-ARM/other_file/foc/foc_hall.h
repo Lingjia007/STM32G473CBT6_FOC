@@ -87,9 +87,12 @@ typedef struct{
 
 }FOC_HALL_t;
 
-void FOC_HALL_CC_IRQ_Handler(FOC_HALL_t *foc_hall);
 float FOC_HALL_Angle_Calc(FOC_HALL_t *foc_hall);
 void FOC_Hall_Speed_Calc(FOC_HALL_t *foc_hall);
 void FOC_HALL_Init(FOC_HALL_t *foc_hall, uint32_t hall_freq, uint32_t foc_freq, uint32_t pole_pairs);
+
+void Hall_SectorComp_Caculate(FOC_HALL_t *foc_hall, uint32_t Capture);
+void Hall_Parameter_Debug(FOC_HALL_t *foc_hall);
+void Hall_Parameter_Calculate(FOC_HALL_t *foc_hall, float hHighSpeedCapture);
 
 #endif

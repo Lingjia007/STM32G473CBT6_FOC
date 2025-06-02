@@ -3,7 +3,7 @@ stm32g473cbt6_foc\foc_pwm.o: other_file\foc\foc_pwm.h
 stm32g473cbt6_foc\foc_pwm.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
 stm32g473cbt6_foc\foc_pwm.o: other_file\foc\foc_type.h
 stm32g473cbt6_foc\foc_pwm.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdbool.h
-stm32g473cbt6_foc\foc_pwm.o: other_file\foc\foc_port.h
+stm32g473cbt6_foc\foc_pwm.o: other_file\foc\foc_hw.h
 stm32g473cbt6_foc\foc_pwm.o: ../Core/Inc/tim.h
 stm32g473cbt6_foc\foc_pwm.o: ../Core/Inc/main.h
 stm32g473cbt6_foc\foc_pwm.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal.h
@@ -43,12 +43,15 @@ stm32g473cbt6_foc\foc_pwm.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_t
 stm32g473cbt6_foc\foc_pwm.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_tim_ex.h
 stm32g473cbt6_foc\foc_pwm.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart.h
 stm32g473cbt6_foc\foc_pwm.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart_ex.h
-stm32g473cbt6_foc\foc_pwm.o: ./other_file/system_m4/sys.h
-stm32g473cbt6_foc\foc_pwm.o: ../Drivers/CMSIS/Include/core_cm4.h
-stm32g473cbt6_foc\foc_pwm.o: other_file\foc\foc_math.h
+stm32g473cbt6_foc\foc_pwm.o: ./other_file/foc/foc_current.h
+stm32g473cbt6_foc\foc_pwm.o: ./other_file/foc/foc_abzenc.h
+stm32g473cbt6_foc\foc_pwm.o: ./other_file/foc/foc_filter.h
 stm32g473cbt6_foc\foc_pwm.o: ./other_file/dsp_m4/Include/arm_math.h
 stm32g473cbt6_foc\foc_pwm.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
 stm32g473cbt6_foc\foc_pwm.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\math.h
 stm32g473cbt6_foc\foc_pwm.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\float.h
 stm32g473cbt6_foc\foc_pwm.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\limits.h
+stm32g473cbt6_foc\foc_pwm.o: ./other_file/foc/foc_hall.h
+stm32g473cbt6_foc\foc_pwm.o: other_file\foc\foc_vbus.h
+stm32g473cbt6_foc\foc_pwm.o: other_file\foc\foc_math.h
 stm32g473cbt6_foc\foc_pwm.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdlib.h

@@ -28,22 +28,15 @@ typedef enum{
 typedef struct 
 {
     /*********************采集相关******************************/
-    const float over;                           /*过流值*/
+    float over;                           /*过流值*/
     
+
     /*********************校准相关************************/
-    int32_t _A_ad_offset;                       /*电流AD偏置 ad采集值*/
-    int32_t _B_ad_offset;   
-    int32_t _C_ad_offset;   
+    abc_t ad_offset;                            /*电流AD偏置 ad采集值*/
+    abc_t ad_offset_temp;                       /*临时值*/
+    uint32_t ad_offset_count;                   /*偏置采集次数*/ 
 
-    uint32_t calibration_count;                 /*校准次数*/
-    uint32_t charge_cap_ticks;                  /*当前已充电tick*/
-    uint32_t cur_over_count;                    /*过流计时*/
-    
-
-    /*MCU端口的AD值*/
-    uint32_t mcu_ad_A;                          /*直接采样得到的AD值*/ 
-    uint32_t mcu_ad_B;   
-    uint32_t mcu_ad_C;
+    abc_t mcu_ad;                               /*MCU端口的AD值*/
     
     abc_t I_abc;                                /*采集转化的三相电流值*/
     qd_t I_qd;                                  /*采样转化qd轴电流值*/
@@ -51,12 +44,16 @@ typedef struct
     FOC_CUR_STATE_t state;                      /*状态*/
 
 
+    uint32_t cur_over_count;
+
 }FOC_CURRENT_t;
 
 
-bool FOC_Current_Over(FOC_CURRENT_t *FOC_CURRENT, qd_t I_qd);
+void FOC_CURRENT_Init(FOC_CURRENT_t *foc_cur, float over);
+void FOC_CURRENT_DeInit(FOC_CURRENT_t *foc_cur);
+int FOC_CURRENT_OffsetCalc(FOC_CURRENT_t *foc_cur);
+bool FOC_CURRENT_Over(FOC_CURRENT_t *foc_cur, qd_t I_qd);
 
-int FOC_Current_Calib(FOC_CURRENT_t *foc_current);
 
 
 

@@ -15,11 +15,12 @@
 
 
 #include "foc_hall.h"
-#include "foc_port.h"
 #include "foc_math.h"
+#include "foc_hw.h"
 #include <bsp.h>
 
 #include <stdio.h>
+
 
 
 /**
@@ -160,7 +161,7 @@ void FOC_Hall_Speed_Calc(FOC_HALL_t *foc_hall)
  * 
  * @param foc_hall 
  */
-static void Hall_Parameter_Debug(FOC_HALL_t *foc_hall)
+void Hall_Parameter_Debug(FOC_HALL_t *foc_hall)
 {
 #if HALL_DEBUG
     uint32_t i;
@@ -177,7 +178,7 @@ static void Hall_Parameter_Debug(FOC_HALL_t *foc_hall)
  * @param foc_hall 
  * @param hHighSpeedCapture 捕获值
  */
-static void Hall_Parameter_Calculate(FOC_HALL_t *foc_hall, float hHighSpeedCapture)
+void Hall_Parameter_Calculate(FOC_HALL_t *foc_hall, float hHighSpeedCapture)
 {
 #if HALL_DEBUG
     /*单个扇区的时间填充*/
@@ -225,7 +226,7 @@ static void Hall_Parameter_Calculate(FOC_HALL_t *foc_hall, float hHighSpeedCaptu
  * @param foc_hall 
  * @param Capture 捕获值
  */
-static void Hall_SectorComp_Caculate(FOC_HALL_t *foc_hall, uint32_t Capture)
+void Hall_SectorComp_Caculate(FOC_HALL_t *foc_hall, uint32_t Capture)
 {
     float bias = 0.0f;
     if(foc_hall->speed.dir==COROTATION){
@@ -237,100 +238,5 @@ static void Hall_SectorComp_Caculate(FOC_HALL_t *foc_hall, uint32_t Capture)
     foc_hall->Sector_CompDifferential[foc_hall->sector] = bias;
 }
 
-/**
- * @brief 霍尔中断处理
- * 
- * @param foc_hall 
- */
-void FOC_HALL_CC_IRQ_Handler(FOC_HALL_t *foc_hall)
-{
-    uint8_t HallState = HALL_U_GET 
-                        | HALL_V_GET << 1
-                        | HALL_W_GET << 2;
-    uint32_t hHighSpeedCapture = (int64_t)htim5.Instance->CCR1;                 /*这次的定时器捕获值*/
 
-
-    /*必须在切换扇区前计算上一个扇区的补偿系数*/
-    Hall_SectorComp_Caculate(foc_hall, hHighSpeedCapture);
-
-    switch (HallState)
-    {
-        case 4:
-            if(foc_hall->sector_pre==6){
-                foc_hall->speed.dir = COROTATION;
-            }else if(foc_hall->sector_pre==5){
-                foc_hall->speed.dir = REVERSAL;
-            }
-            foc_hall->sector = 0;
-            break;
-        case 5:
-            if(foc_hall->sector_pre==4){
-                foc_hall->speed.dir = COROTATION;
-            }else if(foc_hall->sector_pre==1){
-                foc_hall->speed.dir = REVERSAL;
-            }
-            foc_hall->sector = 1;
-            break;
-        case 1:
-            if(foc_hall->sector_pre==5){
-                foc_hall->speed.dir = COROTATION;
-            }else if(foc_hall->sector_pre==3){
-                foc_hall->speed.dir = REVERSAL;
-            }
-            foc_hall->sector = 2;
-            break;
-        case 3:
-            if(foc_hall->sector_pre==1){
-                foc_hall->speed.dir = COROTATION;
-            }else if(foc_hall->sector_pre==2){
-                foc_hall->speed.dir = REVERSAL;
-            }
-            foc_hall->sector = 3;
-            break;
-        case 2:
-            if(foc_hall->sector_pre==3){
-                foc_hall->speed.dir = COROTATION;
-            }else if(foc_hall->sector_pre==6){
-                foc_hall->speed.dir = REVERSAL;
-            }
-            foc_hall->sector = 4;
-            break;
-        case 6:
-            if(foc_hall->sector_pre==2){
-                foc_hall->speed.dir = COROTATION;
-            }else if(foc_hall->sector_pre==4){
-                foc_hall->speed.dir = REVERSAL;
-            }
-            foc_hall->sector = 5;
-            break;
-    }
-    foc_hall->sector_pre = HallState;
-
-    /*角度累计, 堵转补偿 积分补偿清零*/
-    // foc_hall->Lock_ElAngle = 0.0f;
-    foc_hall->Sector_ElAngle_Sum = 0.0f;
-    foc_hall->Sector_CompIntegral = 0.0f;  
-
-    if(foc_hall->speed.dir==COROTATION){
-        foc_hall->Sector_ElAngle = foc_hall->sector_pos[foc_hall->sector];
-    }else{
-        foc_hall->Sector_ElAngle = foc_hall->sector_pos_c[foc_hall->sector];
-    }
-
-    /*存入滑动滤波器缓冲区*/
-    Move_Filter_fill(&foc_hall->Period_filter, hHighSpeedCapture);
-    /*计算扇区速度*/
-    float AvrCount = Move_Filter_calculate(&foc_hall->Period_filter);               /* 平均每个扇区的计数值 */
-    float t = AvrCount / foc_hall->hall_freq;                                       /* 一个周期的时间 */
-    foc_hall->AvrElSpeed = _PI_3/t;                                                 /* 霍尔计算的电角速度 */
-    foc_hall->AvrElSpeedDpp = foc_hall->AvrElSpeed /foc_hall->foc_freq;             /* 一个foc周期内增加的霍尔扇区内电角度*/
-
-   
-    /*用于调试霍尔位置偏差的*/
-    Hall_Parameter_Calculate(foc_hall, hHighSpeedCapture);
-    Hall_Parameter_Debug(foc_hall);
-
-
-    
-}
 

@@ -105,10 +105,10 @@ float PID_Position_ctrl(FOC_PID_t *PID, float real_val)
         isnan(PID->D) || isinf(PID->D) ||
         isnan(PID->Ts) || isinf(PID->Ts)) {
         // 如果输入值或PID参数无效，返回0或某个安全值
-        printf("isnan(PID->P) || isinf(PID->P) ||\
-        isnan(PID->I) || isinf(PID->I) ||\
-        isnan(PID->D) || isinf(PID->D) ||\
-        isnan(PID->Ts) || isinf(PID->Ts))\r\n");
+        // printf("isnan(PID->P) || isinf(PID->P) ||\
+        // isnan(PID->I) || isinf(PID->I) ||\
+        // isnan(PID->D) || isinf(PID->D) ||\
+        // isnan(PID->Ts) || isinf(PID->Ts))\r\n");
         return 0.0;
     }
 

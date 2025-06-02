@@ -17,14 +17,14 @@ VOFA_Send_Handle_t VOFA_Handle = {
 
 void Debug_Task(void)
 {
-    VOFA_Handle.fdata[0] = FOC_MOTOR.pwm._output.a;
-    VOFA_Handle.fdata[1] = FOC_MOTOR.pwm._output.b;
-    VOFA_Handle.fdata[2] = FOC_MOTOR.pwm._output.c;
+    
+    VOFA_Handle.fdata[0] = FOC_MOTOR.foc_var.I_abc.a;
+    VOFA_Handle.fdata[1] = FOC_MOTOR.foc_var.I_abc.b;
+    VOFA_Handle.fdata[2] = FOC_MOTOR.foc_var.I_abc.c;
 
-    VOFA_Handle.fdata[3] = FOC_MOTOR.foc_var.I_abc.a;
-    VOFA_Handle.fdata[4] = FOC_MOTOR.foc_var.I_abc.b;
-    VOFA_Handle.fdata[5] = FOC_MOTOR.foc_var.I_abc.c;
-
+    VOFA_Handle.fdata[3] = FOC_MOTOR.pwm._output.a;
+    VOFA_Handle.fdata[4] = FOC_MOTOR.pwm._output.b;
+    VOFA_Handle.fdata[5] = FOC_MOTOR.pwm._output.c;
 
 
     VOFA_Handle.fdata[6] = FOC_MOTOR.foc_var.I_qd.q;

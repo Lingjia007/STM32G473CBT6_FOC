@@ -42,11 +42,11 @@ alphabeta_t FOC_Clarke(abc_t input)
     /* qIalpha = qIas*/
     /*qIbeta = -(2*qIbs+qIas)/sqrt(3)*/
 
-    /*等幅值变换*/
-    // output.alpha = input.a *3/2;
-    // output.beta = ((input.a + 2.0f*input.b)/SQRT_3)*3/2;
-
     /*没有等幅值变换*/
+    // output.alpha = 1.5f * input.a;
+    // output.beta = SQRT_3 *(0.5f*input.a + input.b);
+
+    /*等幅值变换 */
     output.alpha = input.a;
     output.beta = ((input.a + 2.0f*input.b)/SQRT_3);
 
