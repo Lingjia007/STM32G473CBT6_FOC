@@ -40,6 +40,8 @@ void FOC_HALL_Init(FOC_HALL_t *foc_hall, uint32_t hall_freq, uint32_t foc_freq, 
     Move_Filter_Init(&foc_hall->Period_filter, 6*4);    /*实测只有缓冲区为24时, 测出来的速度特别稳定, 多了少了都不行, 不知道为什么*/
     Move_Filter_Init(&foc_hall->Speed_filter, 1);
 
+    Move_Filter_Init(&foc_hall->pos_filter, 100);
+
     /*可以选择使用默认的120°无偏差位置*/
 #if 0
     foc_hall->sector_size[0] = _60_RAD;
@@ -111,8 +113,19 @@ void FOC_HALL_Init(FOC_HALL_t *foc_hall, uint32_t hall_freq, uint32_t foc_freq, 
     }
 #endif 
 
+    FOC_HALL_HW_Init(foc_hall);
 
+    
 }
+
+
+void FOC_HALL_DeInit(FOC_HALL_t *foc_hall)
+{
+    FOC_HALL_HW_DeInit(foc_hall);
+    Move_Filter_Clear(&foc_hall->Period_filter);
+    Move_Filter_Clear(&foc_hall->Speed_filter);
+}
+
 
 /**
  * @brief 霍尔电角度计算

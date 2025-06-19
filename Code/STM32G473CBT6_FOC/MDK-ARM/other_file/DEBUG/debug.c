@@ -30,20 +30,20 @@ void Debug_Task(void)
     VOFA_Handle.fdata[6] = FOC_MOTOR.foc_var.I_qd.q;
     VOFA_Handle.fdata[7] = FOC_MOTOR.foc_var.I_qd.d;
 
+    VOFA_Handle.fdata[8] = FOC_MOTOR.sensorless.vf.speed.ElAngle;
+    VOFA_Handle.fdata[9] = FOC_MOTOR.sensorless.hfi.speed.ElAngle;
+    VOFA_Handle.fdata[10] = FOC_MOTOR.sensorless.smo.speed.ElAngle;
+    VOFA_Handle.fdata[11] = FOC_MOTOR.sensorless.flux.speed.ElAngle;
+    VOFA_Handle.fdata[12] = FOC_MOTOR.enc.speed.ElAngle;
+    VOFA_Handle.fdata[13] = FOC_MOTOR.hall.speed.ElAngle;
 
-    VOFA_Handle.fdata[8] = FOC_MOTOR.sensorless.hfi.speed.ElAngle;
-    VOFA_Handle.fdata[9] = FOC_MOTOR.sensorless.smo.speed.ElAngle;
-    VOFA_Handle.fdata[10] = FOC_MOTOR.sensorless.vf.speed.ElAngle;
-
-    VOFA_Handle.fdata[11] = FOC_MOTOR.enc.speed.ElAngle;
-
-    VOFA_Handle.fdata[12] = FOC_MOTOR.sensorless.flux.speed.ElAngle;
-
-    VOFA_Handle.fdata[13] = FOC_MOTOR.sensorless.hfi.speed.AvrMecSpeed;
-    VOFA_Handle.fdata[14] = FOC_MOTOR.sensorless.smo.speed.AvrMecSpeed;
-    VOFA_Handle.fdata[15] = FOC_MOTOR.sensorless.flux.speed.AvrMecSpeed;
-    VOFA_Handle.fdata[16] = FOC_MOTOR.enc.speed.AvrMecSpeed;
-    VOFA_Handle.fdata[17] = FOC_MOTOR.hall.speed.AvrMecSpeed;
+    
+    VOFA_Handle.fdata[14] = FOC_MOTOR.sensorless.vf.speed.AvrMecSpeed;
+    VOFA_Handle.fdata[15] = FOC_MOTOR.sensorless.hfi.speed.AvrMecSpeed;
+    VOFA_Handle.fdata[16] = FOC_MOTOR.sensorless.smo.speed.AvrMecSpeed;
+    VOFA_Handle.fdata[17] = FOC_MOTOR.sensorless.flux.speed.AvrMecSpeed;
+    VOFA_Handle.fdata[18] = FOC_MOTOR.enc.speed.AvrMecSpeed;
+    VOFA_Handle.fdata[19] = FOC_MOTOR.hall.speed.AvrMecSpeed;
 
     cdc_vcp_data_tx((uint8_t*)&VOFA_Handle, sizeof(VOFA_Handle));
 }

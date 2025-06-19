@@ -30,7 +30,7 @@
 void FOC_CURRENT_HW_Init(void)
 {   
     /*通道1不再使用, 该ADC用于母线电压检测*/
-    // HAL_ADCEx_Calibration_Start(&hadc1, ADC_SINGLE_ENDED);
+    HAL_ADCEx_Calibration_Start(&hadc1, ADC_SINGLE_ENDED);
     // HAL_Delay(100);
     HAL_ADCEx_Calibration_Start(&hadc2, ADC_SINGLE_ENDED);
     HAL_Delay(100);
@@ -38,7 +38,7 @@ void FOC_CURRENT_HW_Init(void)
     HAL_Delay(100);
 
     /*注入通道方式*/
-    // HAL_ADCEx_InjectedStart_IT(&hadc1);
+    HAL_ADCEx_InjectedStart_IT(&hadc1);
     HAL_ADCEx_InjectedStart_IT(&hadc2);
     HAL_ADCEx_InjectedStart_IT(&hadc3);
 }
@@ -48,7 +48,7 @@ void FOC_CURRENT_HW_Init(void)
  */
 void FOC_CURRENT_HW_DeInit(void)
 {
-    // HAL_ADCEx_InjectedStop_IT(&hadc1);
+    HAL_ADCEx_InjectedStop_IT(&hadc1);
     HAL_ADCEx_InjectedStop_IT(&hadc2);
     HAL_ADCEx_InjectedStop_IT(&hadc3);
 }
@@ -56,15 +56,15 @@ void FOC_CURRENT_HW_DeInit(void)
 /*更新FOC电流*/
 void FOC_CURRENT_Update(FOC_CURRENT_t *foc_cur)
 {
-    // foc_cur->mcu_ad.c = HAL_ADCEx_InjectedGetValue(&hadc1, ADC_INJECTED_RANK_1) - foc_cur->ad_offset.c;
+    foc_cur->mcu_ad.c = HAL_ADCEx_InjectedGetValue(&hadc1, ADC_INJECTED_RANK_1) - foc_cur->ad_offset.c;
     foc_cur->mcu_ad.b = HAL_ADCEx_InjectedGetValue(&hadc2, ADC_INJECTED_RANK_1) - foc_cur->ad_offset.b;
     foc_cur->mcu_ad.a = HAL_ADCEx_InjectedGetValue(&hadc3, ADC_INJECTED_RANK_1) - foc_cur->ad_offset.a;
 
     /*计算三相电流*/
     foc_cur->I_abc.a = CC6920SO_CalcCur(0, foc_cur->mcu_ad.a);
     foc_cur->I_abc.b = CC6920SO_CalcCur(1, foc_cur->mcu_ad.b);
-    // foc_cur->I_abc.c = CC6920SO_CalcCur(2, foc_cur->mcu_ad.c);
-    foc_cur->I_abc.c = -(foc_cur->I_abc.a + foc_cur->I_abc.b);
+    foc_cur->I_abc.c = CC6920SO_CalcCur(2, foc_cur->mcu_ad.c);
+    // foc_cur->I_abc.c = -(foc_cur->I_abc.a + foc_cur->I_abc.b);
 }
 
 
@@ -356,13 +356,13 @@ void FOC_HALL_HW_IRQ_Handler(FOC_HALL_t *foc_hall)
 
 void FOC_VBUS_HW_Init(FOC_VBUS_t *vbus)
 {
-    HAL_ADC_Start_DMA(&hadc1, vbus->adc_buf, VBUS_ADC_BUF_SIZE);
+    // HAL_ADC_Start_DMA(&hadc1, vbus->adc_buf, VBUS_ADC_BUF_SIZE);
 }
 
 
 void FOC_VBUS_HW_DeInit(FOC_VBUS_t *vbus)
 {
-    HAL_ADC_Stop_DMA(&hadc1);
+    // HAL_ADC_Stop_DMA(&hadc1);
 }
 
 /****************************************************************************************/
@@ -398,7 +398,7 @@ void FOC_VBUS_HW_DeInit(FOC_VBUS_t *vbus)
 bool adc_flag[3] = {0};
 void HAL_ADCEx_InjectedConvCpltCallback(ADC_HandleTypeDef *hadc)
 {
-    #if 0
+    #if 1
     if(hadc==&hadc1){
         adc_flag[0] = true;
     }else if(hadc==&hadc2){
@@ -414,8 +414,8 @@ void HAL_ADCEx_InjectedConvCpltCallback(ADC_HandleTypeDef *hadc)
         adc_flag[2] = false;
         FOC_App_Run();                                      /*FOC周期运行*/
     }
-    #endif
-  
+   
+    #else
     if(hadc==&hadc2){
         adc_flag[1] = true;
     }else if(hadc==&hadc3){
@@ -427,6 +427,8 @@ void HAL_ADCEx_InjectedConvCpltCallback(ADC_HandleTypeDef *hadc)
         adc_flag[2] = false;
         FOC_App_Run();                                      /*FOC周期运行*/
     }
+
+     #endif
 }
 
 /*ADC普通中断 用于获取母线电压*/
@@ -447,11 +449,11 @@ void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
 {
     if(htim->Instance==TIM2){
         /*触发了编码器Z相*/
-        FOC_ABZENC_HW_IRQHandler(&FOC_MOTOR.enc);      /*执行编码器对齐函数*/
+        FOC_ABZENC_HW_IRQHandler(&FOC_MOTOR.enc);       /*执行编码器对齐函数*/
     }
 
     if(htim->Instance==TIM5){
-        FOC_HALL_HW_IRQ_Handler(&FOC_MOTOR.hall);       /*霍尔中断触发*/
+        FOC_HALL_HW_IRQ_Handler(&FOC_MOTOR.hall);       /*霍尔捕获中断触发*/
     }
 }
 

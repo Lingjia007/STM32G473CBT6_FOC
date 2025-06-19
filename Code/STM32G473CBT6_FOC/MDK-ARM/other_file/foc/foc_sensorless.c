@@ -43,7 +43,8 @@ void FOC_Sensorless_Init(FOC_SENSORLESS_t *foc_sl, float Rs, float Ls, float fre
     FOC_VF_Init(&foc_sl->vf, pole_pairs, 1.0f/freq);
 
     foc_sl->Iqd_over = Iqd_over;
-    foc_sl->sta = HFI_STA;
+
+    foc_sl->sta = FLUX_STA;
 }
 
 
@@ -229,7 +230,7 @@ alphabeta_t FOC_SL_RUN(FOC_SENSORLESS_t *foc_sl, alphabeta_t I_alphabeta, alphab
             FOC_VF_Angle_Calc(vf);                                      /*计算VF强拖角度*/
             foc_sl->Observer = VF_OBS;
             FOC_SMO_Angle_Calc(smo, I_alphabeta, Last_Ualphabeta);      /*计算滑模角度*/
-            FOC_FLUX_Angle_Calc(flux, Last_Ualphabeta, I_alphabeta); 
+            // FOC_FLUX_Angle_Calc(flux, Last_Ualphabeta, I_alphabeta); 
                                                  
                                               /*强拖角度*/
             break;

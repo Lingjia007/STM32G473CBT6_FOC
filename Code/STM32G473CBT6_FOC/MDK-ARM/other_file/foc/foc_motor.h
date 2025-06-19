@@ -31,6 +31,7 @@ typedef enum
     MOTOR_ZERO_ALIGN,                   /*零点对齐*/
 
     MOTOR_ABZENC_CALIB,                 /*ABZ编码器校准*/
+    MOTOR_HALL_LEARN,                   /*霍尔自学习*/
 }MOTOR_State_t;
 
 

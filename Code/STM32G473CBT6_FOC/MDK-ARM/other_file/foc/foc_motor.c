@@ -116,6 +116,8 @@ void Motor_SL_RUN(FOC_MOTOR_t *foc_motor)
     I_alphabeta  = FOC_Clarke(Iabc);
     
     FOC_ABZENC_Angle_Calc(&foc_motor->enc);
+    FOC_HALL_Angle_Calc(&foc_motor->hall);
+    
 
     /*进入无感观测*/
     I_alphabeta = FOC_SL_RUN(&foc_motor->sensorless, I_alphabeta, Last_Ualphabeta, foc_motor->target_speed);
@@ -292,6 +294,172 @@ void Motor_HALL_RUN(FOC_MOTOR_t *foc_motor)
     foc_motor->foc_var.I_alphabeta = I_alphabeta;
 }
 
+
+/**
+ * @brief 霍尔自学习运行
+ * 
+ */
+bool Motor_HALL_LEARN(FOC_MOTOR_t *foc_motor)
+{
+    float err = 0;
+    FOC_HALL_t *foc_hall = &foc_motor->hall;
+    FOC_FLUX_t *foc_flux = &foc_motor->sensorless.flux;
+    foc_motor->sensorless.sta = FLUX_STA;                                           /*使用磁链的方式自己自学习运转*/
+
+    foc_hall->Uq = foc_motor->pwm.Uqd.q;
+    FOC_HALL_Angle_Calc(foc_hall);
+
+    /*使用无感匀速跑*/
+    Motor_SL_RUN(foc_motor);
+
+    // return false;
+    switch(foc_hall->learning_state){
+        case 0:
+            /*准备正转学习设置*/
+            foc_hall->selflearn = true;                 /*自学习开启*/
+            foc_motor->target_speed = 1000;             /*设置无感运行速度*/
+            foc_hall->learning_tick = 20000*10;         /*设置正转运行tick，大概十秒*/
+            foc_hall->learning_state = 1;
+
+            foc_hall->PhaseShift = 0;
+            foc_hall->PhaseShift_c = 0;
+
+            for(int i=0;i<6;i++){
+                foc_hall->sector_size[i]=0;
+                foc_hall->sector_size_c[i]=0;
+                foc_hall->sector_pos[i]=0;
+                foc_hall->sector_pos_c[i]=0;
+            }
+
+            printf("正转测试中---------------\r\n");
+            break;
+        case 1:
+            /*正转测试中*/
+
+            foc_hall->learning_tick--;
+            if(foc_hall->learning_tick<1000){
+                foc_hall->selflearn = false;
+            }
+
+            if(foc_hall->learning_tick<=0){
+                /*保存正转参数 准备反转自学习*/
+                for(int i=0;i<6;i++){
+                    foc_hall->hall_learn.sector_pos[i] = foc_hall->hall_sector_pos_debug[i] *1000000;
+                    foc_hall->hall_learn.sector_size[i] = foc_hall->hall_sector_size_debug[i] *1000000;
+
+                    foc_hall->sector_pos[i] = foc_hall->hall_sector_pos_debug[i];
+                    foc_hall->sector_size[i] = foc_hall->hall_sector_size_debug[i];
+
+                    Move_Filter_Clear(&foc_hall->hall_sector_tick_filter[i]);
+                }
+
+                foc_hall->selflearn = true;                 /*自学习开启*/
+                foc_hall->learning_tick = 20000*10;         /*设置正转运行tick，大概十秒*/
+                foc_hall->learning_state = 2;
+
+                Move_Filter_Clear(&foc_hall->pos_filter);
+
+                
+                for(int i=0;i<6;i++){
+                    printf("正转 扇区[%d] 位置:%f  大小:%f\r\n", i, foc_hall->hall_sector_pos_debug[i], foc_hall->hall_sector_size_debug[i]);
+                }
+                
+            }
+            break;
+        case 2:
+            /*计算正转方向与0°的偏移值*/
+            foc_hall->learning_tick--;
+            err = FOC_ERR(Limit_Angle(foc_flux->speed.ElAngle), Limit_Angle(foc_hall->speed.ElAngle));
+
+            Move_Filter_fill(&foc_hall->pos_filter, 100000*err);
+            if(foc_hall->learning_tick<=0){
+                foc_hall->hall_learn.PhaseShift[0] = Move_Filter_calculate(&foc_hall->pos_filter);
+                foc_hall->PhaseShift = (float)foc_hall->hall_learn.PhaseShift[0] /100000.0f;
+                
+                foc_hall->learning_tick = 20000*10;         /*设置正转运行tick，大概十秒*/
+                foc_motor->target_speed = -1000; 
+                foc_hall->learning_state = 3;
+                
+                printf("计算正转方向与0°的偏移值: %f\r\n", foc_hall->PhaseShift);
+
+                printf("反转测试中---------------\r\n");
+            }
+            break;
+        case 3:
+            /*反转测试中*/
+            foc_hall->learning_tick--;
+            if(foc_hall->learning_tick<1000){
+                foc_hall->selflearn = false;
+            }
+
+            if(foc_hall->learning_tick<=0){
+                for(int i=0;i<6;i++){
+                    foc_hall->hall_learn.sector_pos_c[i] = foc_hall->hall_sector_pos_debug[i] *1000000;
+                    foc_hall->hall_learn.sector_size_c[i] = foc_hall->hall_sector_size_debug[i] *1000000;
+
+
+                    foc_hall->sector_pos_c[i] = foc_hall->hall_sector_pos_debug[i];
+                    foc_hall->sector_size_c[i] = foc_hall->hall_sector_size_debug[i];
+
+                    Move_Filter_Clear(&foc_hall->hall_sector_tick_filter[i]);
+                }
+    
+                foc_hall->selflearn = true;                 /*自学习开启*/
+                foc_hall->learning_tick = 20000*10;         /*设置反转运行tick，大概十秒*/
+                foc_hall->learning_state = 4;
+
+                Move_Filter_Clear(&foc_hall->pos_filter);
+                for(int i=0;i<6;i++){
+                    printf("反转 扇区[%d] 位置:%f  大小:%f\r\n", i, foc_hall->hall_sector_pos_debug[i], foc_hall->hall_sector_size_debug[i]);
+                }
+            }
+            
+            break;
+        case 4: /*保存反转参数 准备反转自学习*/
+            /*计算反转方向与0°的偏移值*/
+            foc_hall->learning_tick--;
+
+            err = FOC_ERR(Limit_Angle(foc_flux->speed.ElAngle), Limit_Angle(foc_hall->speed.ElAngle));
+
+            Move_Filter_fill(&foc_hall->pos_filter, 100000*err);
+            if(foc_hall->learning_tick<=0){
+                foc_hall->hall_learn.PhaseShift[1] = Move_Filter_calculate(&foc_hall->pos_filter);
+                foc_hall->PhaseShift_c = (float)foc_hall->hall_learn.PhaseShift[1] /100000.0f;
+            
+                foc_motor->target_speed = 0; 
+                foc_hall->learning_state = 5;
+
+                printf("计算反转方向与0°的偏移值: %f\r\n", foc_hall->PhaseShift_c);
+            }
+
+            break;
+        case 5:
+            
+            foc_hall->selflearn = false;
+            // stmflash_write(HALL_ADDR, (uint32_t*)&foc_hall->hall_learn, sizeof(foc_hall->hall_learn)/sizeof(uint32_t));
+            foc_motor->target_speed = 0;
+            foc_hall->learning_state = 0;
+
+            for(int i=0;i<6;i++){
+                Move_Filter_Clear(&foc_hall->hall_sector_tick_filter[i]);
+            }
+
+            Move_Filter_Clear(&foc_hall->Period_filter);
+            Move_Filter_Clear(&foc_hall->Speed_filter);
+
+            printf("霍尔自学习完成，准备退出---------------\r\n");
+            return true;
+        
+        default:
+            foc_hall->selflearn = false;
+            break;
+    }
+
+    return false;
+}
+
+
+
 /**
  * @brief 运行电机状态机
  * 
@@ -354,6 +522,12 @@ void FOC_Motor_Run(FOC_MOTOR_t *foc_motor)
             /*霍尔传感器运行*/
             Motor_HALL_RUN(foc_motor);
             break;
+        case MOTOR_HALL_LEARN:
+            /*霍尔自学习*/
+            if(true==Motor_HALL_LEARN(foc_motor)){
+                Motor_NextState(foc_motor, MOTOR_SL_RUN);
+            }
+            break;
         default:
             break;
     }
@@ -371,6 +545,7 @@ void FOC_Motor_Speed_Calc(FOC_MOTOR_t *foc_motor, float Ts)
     FOC_Sensorless_Speed_Cale(&foc_motor->sensorless, Ts);                   /*无感速度计算*/
 
     FOC_ABZENC_Speed_Calc_M(&foc_motor->enc, Ts);                            /*编码器M法速度计算*/
+
     FOC_Hall_Speed_Calc(&foc_motor->hall);                                   /*霍尔传感器计算速度*/
 }
 
