@@ -27,15 +27,15 @@
 #include "usbd_core.h"
 #include "sys.h"
 #include "my_usart.h"
-#include "delay.h" 
+#include "delay.h"
 #include "usbd_cdc.h"
-
+#include "my_usart.h"
 
 /* USB连接状态
  * 0,没有连接;
  * 1,已经连接;
  */
-volatile uint8_t g_device_state = 0;    /* 默认没有连接 */
+volatile uint8_t g_device_state = 0; /* 默认没有连接 */
 /* PCD定义 */
 extern PCD_HandleTypeDef hpcd_USB_FS;
 
@@ -50,7 +50,6 @@ extern void SystemClock_Config(void);
                        LL Driver Callbacks (PCD -> USB Device Library)
 *******************************************************************************/
 
-
 /******************************************************************************************/
 /* 以下是: USBD LL PCD 驱动的回调函数(PCD->USB Device Library) */
 
@@ -61,7 +60,7 @@ extern void SystemClock_Config(void);
  */
 void HAL_PCD_SetupStageCallback(PCD_HandleTypeDef *hpcd)
 {
-    USBD_LL_SetupStage((USBD_HandleTypeDef*)hpcd->pData, (uint8_t *)hpcd->Setup);
+    USBD_LL_SetupStage((USBD_HandleTypeDef *)hpcd->pData, (uint8_t *)hpcd->Setup);
 }
 
 /**
@@ -72,21 +71,18 @@ void HAL_PCD_SetupStageCallback(PCD_HandleTypeDef *hpcd)
  */
 void HAL_PCD_DataOutStageCallback(PCD_HandleTypeDef *hpcd, uint8_t epnum)
 {
-    USBD_LL_DataOutStage((USBD_HandleTypeDef*)hpcd->pData, epnum, hpcd->OUT_ep[epnum].xfer_buff);
+    USBD_LL_DataOutStage((USBD_HandleTypeDef *)hpcd->pData, epnum, hpcd->OUT_ep[epnum].xfer_buff);
 }
-
 
 void HAL_PCD_DataInStageCallback(PCD_HandleTypeDef *hpcd, uint8_t epnum)
 {
-    USBD_LL_DataInStage((USBD_HandleTypeDef*)hpcd->pData, epnum, hpcd->IN_ep[epnum].xfer_buff);
+    USBD_LL_DataInStage((USBD_HandleTypeDef *)hpcd->pData, epnum, hpcd->IN_ep[epnum].xfer_buff);
 }
-
 
 void HAL_PCD_SOFCallback(PCD_HandleTypeDef *hpcd)
 {
-    USBD_LL_SOF((USBD_HandleTypeDef*)hpcd->pData);
+    USBD_LL_SOF((USBD_HandleTypeDef *)hpcd->pData);
 }
-
 
 void HAL_PCD_ResetCallback(PCD_HandleTypeDef *hpcd)
 {
@@ -95,30 +91,28 @@ void HAL_PCD_ResetCallback(PCD_HandleTypeDef *hpcd)
     /* Set USB Current Speed */
     switch (hpcd->Init.speed)
     {
-        case PCD_SPEED_FULL:
-            printf("USB Device Library  [FS]\r\n");
-            speed = USBD_SPEED_FULL;
-            break;
+    case PCD_SPEED_FULL:
+        usart1_send_string("USB Device Library  [FS]\r\n");
+        speed = USBD_SPEED_FULL;
+        break;
 
-        default:
-            printf("USB Device Library  [FS?]\r\n");
-            speed = USBD_SPEED_FULL;
-            break;
+    default:
+        usart1_send_string("USB Device Library  [FS?]\r\n");
+        speed = USBD_SPEED_FULL;
+        break;
     }
     /* Set Speed. */
-    USBD_LL_SetSpeed((USBD_HandleTypeDef*)hpcd->pData, speed);
+    USBD_LL_SetSpeed((USBD_HandleTypeDef *)hpcd->pData, speed);
 
     /* Reset Device. */
-    USBD_LL_Reset((USBD_HandleTypeDef*)hpcd->pData);
+    USBD_LL_Reset((USBD_HandleTypeDef *)hpcd->pData);
 }
 
-
-
-void HAL_PCD_SuspendCallback(PCD_HandleTypeDef *hpcd) 
+void HAL_PCD_SuspendCallback(PCD_HandleTypeDef *hpcd)
 {
     g_device_state = 0;
-    printf("Device In suspend mode.\r\n");
-    USBD_LL_Suspend((USBD_HandleTypeDef*)hpcd->pData);
+    usart1_send_string("Device In suspend mode.\r\n");
+    USBD_LL_Suspend((USBD_HandleTypeDef *)hpcd->pData);
 
     if (hpcd->Init.low_power_enable)
     {
@@ -126,10 +120,9 @@ void HAL_PCD_SuspendCallback(PCD_HandleTypeDef *hpcd)
     }
 }
 
-
 void HAL_PCD_ResumeCallback(PCD_HandleTypeDef *hpcd)
 {
-    printf("Device Resumed\r\n");
+    usart1_send_string("Device Resumed\r\n");
     if (hpcd->Init.low_power_enable)
     {
         /* Reset SLEEPDEEP bit of Cortex System Control Register. */
@@ -137,13 +130,12 @@ void HAL_PCD_ResumeCallback(PCD_HandleTypeDef *hpcd)
         SystemClockConfig_Resume();
     }
 
-    USBD_LL_Resume((USBD_HandleTypeDef*)hpcd->pData);
+    USBD_LL_Resume((USBD_HandleTypeDef *)hpcd->pData);
 }
-
 
 void HAL_PCD_ISOOUTIncompleteCallback(PCD_HandleTypeDef *hpcd, uint8_t epnum)
 {
-    USBD_LL_IsoOUTIncomplete((USBD_HandleTypeDef*)hpcd->pData, epnum);
+    USBD_LL_IsoOUTIncomplete((USBD_HandleTypeDef *)hpcd->pData, epnum);
 }
 
 /**
@@ -154,7 +146,7 @@ void HAL_PCD_ISOOUTIncompleteCallback(PCD_HandleTypeDef *hpcd, uint8_t epnum)
  */
 void HAL_PCD_ISOINIncompleteCallback(PCD_HandleTypeDef *hpcd, uint8_t epnum)
 {
-    USBD_LL_IsoINIncomplete((USBD_HandleTypeDef*)hpcd->pData, epnum);
+    USBD_LL_IsoINIncomplete((USBD_HandleTypeDef *)hpcd->pData, epnum);
 }
 
 /**
@@ -166,8 +158,8 @@ void HAL_PCD_ISOINIncompleteCallback(PCD_HandleTypeDef *hpcd, uint8_t epnum)
 void HAL_PCD_ConnectCallback(PCD_HandleTypeDef *hpcd)
 {
     g_device_state = 1;
-    printf("连接\r\n");
-    USBD_LL_DevConnected((USBD_HandleTypeDef*)hpcd->pData);
+    usart1_send_string("USB Device Connected\r\n");
+    USBD_LL_DevConnected((USBD_HandleTypeDef *)hpcd->pData);
 }
 
 /**
@@ -178,8 +170,8 @@ void HAL_PCD_ConnectCallback(PCD_HandleTypeDef *hpcd)
 void HAL_PCD_DisconnectCallback(PCD_HandleTypeDef *hpcd)
 {
     g_device_state = 0;
-    printf("USB Device Disconnected.\r\n");
-    USBD_LL_DevDisconnected((USBD_HandleTypeDef*)hpcd->pData);
+    usart1_send_string("USB Device Disconnected.\r\n");
+    USBD_LL_DevDisconnected((USBD_HandleTypeDef *)hpcd->pData);
 }
 
 /*******************************************************************************
@@ -202,20 +194,19 @@ USBD_StatusTypeDef USBD_LL_Init(USBD_HandleTypeDef *pdev)
     pdev->pData = &hpcd_USB_FS;
 
     hpcd_USB_FS.Instance = USB;
-    hpcd_USB_FS.Init.dev_endpoints = 8;                     /* 端点数为8 */
-    hpcd_USB_FS.Init.speed = PCD_SPEED_FULL;                /* USB全速(12Mbps) */     
-    hpcd_USB_FS.Init.phy_itface = PCD_PHY_EMBEDDED;         /* 使用内部PHY */
-    hpcd_USB_FS.Init.Sof_enable = DISABLE;                  /* 不使能SOF中断 */
-    hpcd_USB_FS.Init.low_power_enable = DISABLE;            /* 不使能低功耗模式 */
+    hpcd_USB_FS.Init.dev_endpoints = 8;             /* 端点数为8 */
+    hpcd_USB_FS.Init.speed = PCD_SPEED_FULL;        /* USB全速(12Mbps) */
+    hpcd_USB_FS.Init.phy_itface = PCD_PHY_EMBEDDED; /* 使用内部PHY */
+    hpcd_USB_FS.Init.Sof_enable = DISABLE;          /* 不使能SOF中断 */
+    hpcd_USB_FS.Init.low_power_enable = DISABLE;    /* 不使能低功耗模式 */
     hpcd_USB_FS.Init.lpm_enable = DISABLE;
     hpcd_USB_FS.Init.battery_charging_enable = DISABLE;
-
 
     HAL_PCD_Init(&hpcd_USB_FS);
 
     /* USER CODE BEGIN EndPoint_Configuration */
-    HAL_PCDEx_PMAConfig(&hpcd_USB_FS, 0x00 , PCD_SNG_BUF, 0x14);
-    HAL_PCDEx_PMAConfig(&hpcd_USB_FS, 0x80 , PCD_SNG_BUF, 0x54);
+    HAL_PCDEx_PMAConfig(&hpcd_USB_FS, 0x00, PCD_SNG_BUF, 0x14);
+    HAL_PCDEx_PMAConfig(&hpcd_USB_FS, 0x80, PCD_SNG_BUF, 0x54);
     /* USER CODE END EndPoint_Configuration */
     /* USER CODE BEGIN EndPoint_Configuration_CDC */
     HAL_PCDEx_PMAConfig(&hpcd_USB_FS, CDC_IN_EP, PCD_SNG_BUF, 0x94);
@@ -240,7 +231,7 @@ USBD_StatusTypeDef USBD_LL_DeInit(USBD_HandleTypeDef *pdev)
 
     hal_status = HAL_PCD_DeInit(pdev->pData);
 
-    usb_status =  USBD_Get_USB_Status(hal_status);
+    usb_status = USBD_Get_USB_Status(hal_status);
 
     return usb_status;
 }
@@ -260,7 +251,7 @@ USBD_StatusTypeDef USBD_LL_Start(USBD_HandleTypeDef *pdev)
 
     hal_status = HAL_PCD_Start(pdev->pData);
 
-    usb_status =  USBD_Get_USB_Status(hal_status);
+    usb_status = USBD_Get_USB_Status(hal_status);
 
     return usb_status;
 }
@@ -280,7 +271,7 @@ USBD_StatusTypeDef USBD_LL_Stop(USBD_HandleTypeDef *pdev)
 
     hal_status = HAL_PCD_Stop(pdev->pData);
 
-    usb_status =  USBD_Get_USB_Status(hal_status);
+    usb_status = USBD_Get_USB_Status(hal_status);
 
     return usb_status;
 }
@@ -303,7 +294,7 @@ USBD_StatusTypeDef USBD_LL_OpenEP(USBD_HandleTypeDef *pdev, uint8_t ep_addr, uin
 
     hal_status = HAL_PCD_EP_Open(pdev->pData, ep_addr, ep_mps, ep_type);
 
-    usb_status =  USBD_Get_USB_Status(hal_status);
+    usb_status = USBD_Get_USB_Status(hal_status);
 
     return usb_status;
 }
@@ -324,7 +315,7 @@ USBD_StatusTypeDef USBD_LL_CloseEP(USBD_HandleTypeDef *pdev, uint8_t ep_addr)
 
     hal_status = HAL_PCD_EP_Close(pdev->pData, ep_addr);
 
-    usb_status =  USBD_Get_USB_Status(hal_status);
+    usb_status = USBD_Get_USB_Status(hal_status);
 
     return usb_status;
 }
@@ -345,7 +336,7 @@ USBD_StatusTypeDef USBD_LL_FlushEP(USBD_HandleTypeDef *pdev, uint8_t ep_addr)
 
     hal_status = HAL_PCD_EP_Flush(pdev->pData, ep_addr);
 
-    usb_status =  USBD_Get_USB_Status(hal_status);
+    usb_status = USBD_Get_USB_Status(hal_status);
 
     return usb_status;
 }
@@ -366,7 +357,7 @@ USBD_StatusTypeDef USBD_LL_StallEP(USBD_HandleTypeDef *pdev, uint8_t ep_addr)
 
     hal_status = HAL_PCD_EP_SetStall(pdev->pData, ep_addr);
 
-    usb_status =  USBD_Get_USB_Status(hal_status);
+    usb_status = USBD_Get_USB_Status(hal_status);
 
     return usb_status;
 }
@@ -387,7 +378,7 @@ USBD_StatusTypeDef USBD_LL_ClearStallEP(USBD_HandleTypeDef *pdev, uint8_t ep_add
 
     hal_status = HAL_PCD_EP_ClrStall(pdev->pData, ep_addr);
 
-    usb_status =  USBD_Get_USB_Status(hal_status);
+    usb_status = USBD_Get_USB_Status(hal_status);
 
     return usb_status;
 }
@@ -400,9 +391,9 @@ USBD_StatusTypeDef USBD_LL_ClearStallEP(USBD_HandleTypeDef *pdev, uint8_t ep_add
  */
 uint8_t USBD_LL_IsStallEP(USBD_HandleTypeDef *pdev, uint8_t ep_addr)
 {
-    PCD_HandleTypeDef *hpcd = (PCD_HandleTypeDef*) pdev->pData;
+    PCD_HandleTypeDef *hpcd = (PCD_HandleTypeDef *)pdev->pData;
 
-    if((ep_addr & 0x80) == 0x80)
+    if ((ep_addr & 0x80) == 0x80)
     {
         return hpcd->IN_ep[ep_addr & 0x7F].is_stall;
     }
@@ -425,10 +416,10 @@ USBD_StatusTypeDef USBD_LL_SetUSBAddress(USBD_HandleTypeDef *pdev, uint8_t dev_a
 {
     HAL_StatusTypeDef hal_status = HAL_OK;
     USBD_StatusTypeDef usb_status = USBD_OK;
-    g_device_state = 1;                             /* 能执行到该函数,说明USB连接成功了 */
+    g_device_state = 1; /* 能执行到该函数,说明USB连接成功了 */
     hal_status = HAL_PCD_SetAddress(pdev->pData, dev_addr);
 
-    usb_status =  USBD_Get_USB_Status(hal_status);
+    usb_status = USBD_Get_USB_Status(hal_status);
 
     return usb_status;
 }
@@ -451,7 +442,7 @@ USBD_StatusTypeDef USBD_LL_Transmit(USBD_HandleTypeDef *pdev, uint8_t ep_addr, u
 
     hal_status = HAL_PCD_EP_Transmit(pdev->pData, ep_addr, pbuf, size);
 
-    usb_status =  USBD_Get_USB_Status(hal_status);
+    usb_status = USBD_Get_USB_Status(hal_status);
 
     return usb_status;
 }
@@ -474,7 +465,7 @@ USBD_StatusTypeDef USBD_LL_PrepareReceive(USBD_HandleTypeDef *pdev, uint8_t ep_a
 
     hal_status = HAL_PCD_EP_Receive(pdev->pData, ep_addr, pbuf, size);
 
-    usb_status =  USBD_Get_USB_Status(hal_status);
+    usb_status = USBD_Get_USB_Status(hal_status);
 
     return usb_status;
 }
@@ -487,7 +478,7 @@ USBD_StatusTypeDef USBD_LL_PrepareReceive(USBD_HandleTypeDef *pdev, uint8_t ep_a
  */
 uint32_t USBD_LL_GetRxDataSize(USBD_HandleTypeDef *pdev, uint8_t ep_addr)
 {
-    return HAL_PCD_EP_GetRxCount((PCD_HandleTypeDef*) pdev->pData, ep_addr);
+    return HAL_PCD_EP_GetRxCount((PCD_HandleTypeDef *)pdev->pData, ep_addr);
 }
 
 /**
@@ -500,13 +491,12 @@ void USBD_LL_Delay(uint32_t Delay)
     delay_ms(Delay);
 }
 
-
 /* USER CODE BEGIN 5 */
 /**
-  * @brief  Configures system clock after wake-up from USB resume callBack:
-  *         enable HSI, PLL and select PLL as system clock source.
-  * @retval None
-  */
+ * @brief  Configures system clock after wake-up from USB resume callBack:
+ *         enable HSI, PLL and select PLL as system clock source.
+ * @retval None
+ */
 void SystemClockConfig_Resume(void)
 {
     USBD_Clock_Config();
@@ -524,21 +514,21 @@ USBD_StatusTypeDef USBD_Get_USB_Status(HAL_StatusTypeDef hal_status)
 
     switch (hal_status)
     {
-        case HAL_OK :
-            usb_status = USBD_OK;
-            break;
-        case HAL_ERROR :
-            usb_status = USBD_FAIL;
-            break;
-        case HAL_BUSY :
-            usb_status = USBD_BUSY;
-            break;
-        case HAL_TIMEOUT :
-            usb_status = USBD_FAIL;
-            break;
-        default :
-            usb_status = USBD_FAIL;
-            break;
+    case HAL_OK:
+        usb_status = USBD_OK;
+        break;
+    case HAL_ERROR:
+        usb_status = USBD_FAIL;
+        break;
+    case HAL_BUSY:
+        usb_status = USBD_BUSY;
+        break;
+    case HAL_TIMEOUT:
+        usb_status = USBD_FAIL;
+        break;
+    default:
+        usb_status = USBD_FAIL;
+        break;
     }
     return usb_status;
 }

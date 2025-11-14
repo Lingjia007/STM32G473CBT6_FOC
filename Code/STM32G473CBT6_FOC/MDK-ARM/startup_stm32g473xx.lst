@@ -771,12 +771,10 @@ ARM Macro Assembler    Page 12
               00000000 
               00000400 
               00000000 
-Command Line: --debug --xref --diag_suppress=9931 --cpu=Cortex-M4.fp --apcs=int
-erwork --depend=stm32g473cbt6_foc\startup_stm32g473xx.d -ostm32g473cbt6_foc\sta
-rtup_stm32g473xx.o -I.\RTE\_STM32G473CBT6_FOC -ID:\Keil_v5\ARM\PACK\Keil\STM32G
-4xx_DFP\1.5.0\Drivers\CMSIS\Device\ST\STM32G4xx\Include -ID:\Keil_v5\ARM\CMSIS\
-Include --predefine="__UVISION_VERSION SETA 523" --predefine="STM32G473xx SETA 
-1" --list=startup_stm32g473xx.lst startup_stm32g473xx.s
+Command Line: --debug --xref --diag_suppress=9931 --cpu=Cortex-M4.fp.sp --apcs=
+interwork --depend=stm32g473cbt6_foc\startup_stm32g473xx.d -ostm32g473cbt6_foc\
+startup_stm32g473xx.o --predefine="__UVISION_VERSION SETA 539" --predefine="STM
+32G473xx SETA 1" --list=startup_stm32g473xx.lst startup_stm32g473xx.s
 
 
 

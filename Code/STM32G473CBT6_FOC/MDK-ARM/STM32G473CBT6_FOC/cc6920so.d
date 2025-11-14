@@ -1,6 +1,6 @@
 stm32g473cbt6_foc\cc6920so.o: other_file\bsp\cc6920so\cc6920so.c
 stm32g473cbt6_foc\cc6920so.o: other_file\bsp\cc6920so\cc6920so.h
-stm32g473cbt6_foc\cc6920so.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
+stm32g473cbt6_foc\cc6920so.o: C:\Keil_v5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdint.h
 stm32g473cbt6_foc\cc6920so.o: ../Core/Inc/main.h
 stm32g473cbt6_foc\cc6920so.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal.h
 stm32g473cbt6_foc\cc6920so.o: ../Core/Inc/stm32g4xx_hal_conf.h
@@ -16,7 +16,7 @@ stm32g473cbt6_foc\cc6920so.o: ../Drivers/CMSIS/Include/mpu_armv7.h
 stm32g473cbt6_foc\cc6920so.o: ../Drivers/CMSIS/Device/ST/STM32G4xx/Include/system_stm32g4xx.h
 stm32g473cbt6_foc\cc6920so.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal.h
 stm32g473cbt6_foc\cc6920so.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy/stm32_hal_legacy.h
-stm32g473cbt6_foc\cc6920so.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stddef.h
+stm32g473cbt6_foc\cc6920so.o: C:\Keil_v5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stddef.h
 stm32g473cbt6_foc\cc6920so.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_rcc_ex.h
 stm32g473cbt6_foc\cc6920so.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_gpio.h
 stm32g473cbt6_foc\cc6920so.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_gpio_ex.h
@@ -40,5 +40,5 @@ stm32g473cbt6_foc\cc6920so.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_
 stm32g473cbt6_foc\cc6920so.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart.h
 stm32g473cbt6_foc\cc6920so.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart_ex.h
 stm32g473cbt6_foc\cc6920so.o: ../Core/Inc/adc.h
-stm32g473cbt6_foc\cc6920so.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h
-stm32g473cbt6_foc\cc6920so.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdbool.h
+stm32g473cbt6_foc\cc6920so.o: C:\Keil_v5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdio.h
+stm32g473cbt6_foc\cc6920so.o: C:\Keil_v5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdbool.h

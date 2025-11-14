@@ -20,6 +20,7 @@
 #include "foc_smo.h"
 #include "math.h"
 #include "foc_math.h"
+#include "my_usart.h"
 
 #include <stdio.h>
 
@@ -110,7 +111,7 @@ void FOC_SMO_Speed_Calc(FOC_SMO_t *foc_smo)
     foc_smo->speed.AvrMecSpeed = foc_smo->pll.move_filter.val /foc_smo->speed.pole_pairs *60.0f/_2PI;
 
     if(foc_smo->speed.AvrMecSpeed>foc_smo->speed.Max_MecSpeed){
-        printf("滑模超速\r\n");
+        usart1_send_string("滑模超速\r\n");
         FOC_SMO_Clear(foc_smo);
     }
 

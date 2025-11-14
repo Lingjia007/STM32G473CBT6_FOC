@@ -4,7 +4,7 @@ stm32g473cbt6_foc\my_usart.o: other_file\system_m4\sys.h
 stm32g473cbt6_foc\my_usart.o: ../Drivers/CMSIS/Device/ST/STM32G4xx/Include/stm32g4xx.h
 stm32g473cbt6_foc\my_usart.o: ../Drivers/CMSIS/Device/ST/STM32G4xx/Include/stm32g473xx.h
 stm32g473cbt6_foc\my_usart.o: ../Drivers/CMSIS/Include/core_cm4.h
-stm32g473cbt6_foc\my_usart.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
+stm32g473cbt6_foc\my_usart.o: C:\Keil_v5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdint.h
 stm32g473cbt6_foc\my_usart.o: ../Drivers/CMSIS/Include/cmsis_version.h
 stm32g473cbt6_foc\my_usart.o: ../Drivers/CMSIS/Include/cmsis_compiler.h
 stm32g473cbt6_foc\my_usart.o: ../Drivers/CMSIS/Include/cmsis_armcc.h
@@ -16,7 +16,7 @@ stm32g473cbt6_foc\my_usart.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_
 stm32g473cbt6_foc\my_usart.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_def.h
 stm32g473cbt6_foc\my_usart.o: ../Drivers/CMSIS/Device/ST/STM32G4xx/Include/stm32g4xx.h
 stm32g473cbt6_foc\my_usart.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy/stm32_hal_legacy.h
-stm32g473cbt6_foc\my_usart.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stddef.h
+stm32g473cbt6_foc\my_usart.o: C:\Keil_v5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stddef.h
 stm32g473cbt6_foc\my_usart.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_rcc_ex.h
 stm32g473cbt6_foc\my_usart.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_gpio.h
 stm32g473cbt6_foc\my_usart.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_gpio_ex.h
@@ -40,6 +40,8 @@ stm32g473cbt6_foc\my_usart.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_
 stm32g473cbt6_foc\my_usart.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart.h
 stm32g473cbt6_foc\my_usart.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart_ex.h
 stm32g473cbt6_foc\my_usart.o: ../Drivers/CMSIS/Include/core_cm4.h
-stm32g473cbt6_foc\my_usart.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h
+stm32g473cbt6_foc\my_usart.o: C:\Keil_v5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdio.h
 stm32g473cbt6_foc\my_usart.o: ../Core/Inc/usart.h
 stm32g473cbt6_foc\my_usart.o: ../Core/Inc/main.h
+stm32g473cbt6_foc\my_usart.o: .\other_file\lwrb\lwrb.h
+stm32g473cbt6_foc\my_usart.o: C:\Keil_v5\ARM\ARM_Compiler_5.06u7\Bin\..\include\string.h

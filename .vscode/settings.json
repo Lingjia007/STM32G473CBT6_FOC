@@ -1,0 +1,12 @@
+{
+    "files.associations": {
+        "*.py": "python",
+        "*.c": "c",
+        "foc_current.h": "c",
+        "foc_motor.h": "c",
+        "string.h": "c",
+        "bsp.h": "c",
+        "foc_flux.h": "c"
+    },
+    "Codegeex.RepoIndex": true
+}

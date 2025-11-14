@@ -1,8 +1,8 @@
 stm32g473cbt6_foc\foc_pwm.o: other_file\foc\foc_pwm.c
 stm32g473cbt6_foc\foc_pwm.o: other_file\foc\foc_pwm.h
-stm32g473cbt6_foc\foc_pwm.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
+stm32g473cbt6_foc\foc_pwm.o: C:\Keil_v5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdint.h
 stm32g473cbt6_foc\foc_pwm.o: other_file\foc\foc_type.h
-stm32g473cbt6_foc\foc_pwm.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdbool.h
+stm32g473cbt6_foc\foc_pwm.o: C:\Keil_v5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdbool.h
 stm32g473cbt6_foc\foc_pwm.o: other_file\foc\foc_hw.h
 stm32g473cbt6_foc\foc_pwm.o: ../Core/Inc/tim.h
 stm32g473cbt6_foc\foc_pwm.o: ../Core/Inc/main.h
@@ -20,7 +20,7 @@ stm32g473cbt6_foc\foc_pwm.o: ../Drivers/CMSIS/Include/mpu_armv7.h
 stm32g473cbt6_foc\foc_pwm.o: ../Drivers/CMSIS/Device/ST/STM32G4xx/Include/system_stm32g4xx.h
 stm32g473cbt6_foc\foc_pwm.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal.h
 stm32g473cbt6_foc\foc_pwm.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy/stm32_hal_legacy.h
-stm32g473cbt6_foc\foc_pwm.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stddef.h
+stm32g473cbt6_foc\foc_pwm.o: C:\Keil_v5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stddef.h
 stm32g473cbt6_foc\foc_pwm.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_rcc_ex.h
 stm32g473cbt6_foc\foc_pwm.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_gpio.h
 stm32g473cbt6_foc\foc_pwm.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_gpio_ex.h
@@ -47,11 +47,11 @@ stm32g473cbt6_foc\foc_pwm.o: ./other_file/foc/foc_current.h
 stm32g473cbt6_foc\foc_pwm.o: ./other_file/foc/foc_abzenc.h
 stm32g473cbt6_foc\foc_pwm.o: ./other_file/foc/foc_filter.h
 stm32g473cbt6_foc\foc_pwm.o: ./other_file/dsp_m4/Include/arm_math.h
-stm32g473cbt6_foc\foc_pwm.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
-stm32g473cbt6_foc\foc_pwm.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\math.h
-stm32g473cbt6_foc\foc_pwm.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\float.h
-stm32g473cbt6_foc\foc_pwm.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\limits.h
+stm32g473cbt6_foc\foc_pwm.o: C:\Keil_v5\ARM\ARM_Compiler_5.06u7\Bin\..\include\string.h
+stm32g473cbt6_foc\foc_pwm.o: C:\Keil_v5\ARM\ARM_Compiler_5.06u7\Bin\..\include\math.h
+stm32g473cbt6_foc\foc_pwm.o: C:\Keil_v5\ARM\ARM_Compiler_5.06u7\Bin\..\include\float.h
+stm32g473cbt6_foc\foc_pwm.o: C:\Keil_v5\ARM\ARM_Compiler_5.06u7\Bin\..\include\limits.h
 stm32g473cbt6_foc\foc_pwm.o: ./other_file/foc/foc_hall.h
 stm32g473cbt6_foc\foc_pwm.o: other_file\foc\foc_vbus.h
 stm32g473cbt6_foc\foc_pwm.o: other_file\foc\foc_math.h
-stm32g473cbt6_foc\foc_pwm.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdlib.h
+stm32g473cbt6_foc\foc_pwm.o: C:\Keil_v5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdlib.h
