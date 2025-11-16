@@ -74,3 +74,7 @@ stm32g473cbt6_foc\bsp.o: ./other_file/foc/foc_flux.h
 stm32g473cbt6_foc\bsp.o: ./other_file/foc/foc_abzenc.h
 stm32g473cbt6_foc\bsp.o: ./other_file/foc/foc_hall.h
 stm32g473cbt6_foc\bsp.o: ./other_file/foc/foc_vbus.h
+stm32g473cbt6_foc\bsp.o: .\other_file\letter-shell\shell_port.h
+stm32g473cbt6_foc\bsp.o: .\other_file\letter-shell\shell.h
+stm32g473cbt6_foc\bsp.o: .\other_file\letter-shell\shell_cfg.h
+stm32g473cbt6_foc\bsp.o: .\other_file\letter-shell\shell_cfg_user.h

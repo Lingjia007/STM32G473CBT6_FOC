@@ -13,8 +13,12 @@ stm32g473cbt6_foc\foc_vbus.o: C:\Keil_v5\ARM\ARM_Compiler_5.06u7\Bin\..\include\
 stm32g473cbt6_foc\foc_vbus.o: C:\Keil_v5\ARM\ARM_Compiler_5.06u7\Bin\..\include\float.h
 stm32g473cbt6_foc\foc_vbus.o: C:\Keil_v5\ARM\ARM_Compiler_5.06u7\Bin\..\include\limits.h
 stm32g473cbt6_foc\foc_vbus.o: other_file\foc\foc_math.h
-stm32g473cbt6_foc\foc_vbus.o: ./other_file/system_m4/my_usart.h
-stm32g473cbt6_foc\foc_vbus.o: ./other_file/system_m4/sys.h
+stm32g473cbt6_foc\foc_vbus.o: ../Core/Inc/adc.h
+stm32g473cbt6_foc\foc_vbus.o: ../Core/Inc/main.h
+stm32g473cbt6_foc\foc_vbus.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal.h
+stm32g473cbt6_foc\foc_vbus.o: ../Core/Inc/stm32g4xx_hal_conf.h
+stm32g473cbt6_foc\foc_vbus.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_rcc.h
+stm32g473cbt6_foc\foc_vbus.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_def.h
 stm32g473cbt6_foc\foc_vbus.o: ../Drivers/CMSIS/Device/ST/STM32G4xx/Include/stm32g4xx.h
 stm32g473cbt6_foc\foc_vbus.o: ../Drivers/CMSIS/Device/ST/STM32G4xx/Include/stm32g473xx.h
 stm32g473cbt6_foc\foc_vbus.o: ../Drivers/CMSIS/Include/core_cm4.h
@@ -22,10 +26,6 @@ stm32g473cbt6_foc\foc_vbus.o: ../Drivers/CMSIS/Include/cmsis_version.h
 stm32g473cbt6_foc\foc_vbus.o: ../Drivers/CMSIS/Include/mpu_armv7.h
 stm32g473cbt6_foc\foc_vbus.o: ../Drivers/CMSIS/Device/ST/STM32G4xx/Include/system_stm32g4xx.h
 stm32g473cbt6_foc\foc_vbus.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal.h
-stm32g473cbt6_foc\foc_vbus.o: ../Core/Inc/stm32g4xx_hal_conf.h
-stm32g473cbt6_foc\foc_vbus.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_rcc.h
-stm32g473cbt6_foc\foc_vbus.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_def.h
-stm32g473cbt6_foc\foc_vbus.o: ../Drivers/CMSIS/Device/ST/STM32G4xx/Include/stm32g4xx.h
 stm32g473cbt6_foc\foc_vbus.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy/stm32_hal_legacy.h
 stm32g473cbt6_foc\foc_vbus.o: C:\Keil_v5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stddef.h
 stm32g473cbt6_foc\foc_vbus.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_rcc_ex.h
@@ -50,11 +50,6 @@ stm32g473cbt6_foc\foc_vbus.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_
 stm32g473cbt6_foc\foc_vbus.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_tim_ex.h
 stm32g473cbt6_foc\foc_vbus.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart.h
 stm32g473cbt6_foc\foc_vbus.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart_ex.h
-stm32g473cbt6_foc\foc_vbus.o: ../Drivers/CMSIS/Include/core_cm4.h
-stm32g473cbt6_foc\foc_vbus.o: ../Core/Inc/usart.h
-stm32g473cbt6_foc\foc_vbus.o: ../Core/Inc/main.h
-stm32g473cbt6_foc\foc_vbus.o: .\other_file\lwrb\lwrb.h
-stm32g473cbt6_foc\foc_vbus.o: ../Core/Inc/adc.h
 stm32g473cbt6_foc\foc_vbus.o: other_file\foc\foc_hw.h
 stm32g473cbt6_foc\foc_vbus.o: ../Core/Inc/tim.h
 stm32g473cbt6_foc\foc_vbus.o: ./other_file/foc/foc_current.h

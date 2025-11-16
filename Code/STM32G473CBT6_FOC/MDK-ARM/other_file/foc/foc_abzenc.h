@@ -28,7 +28,6 @@ void FOC_ABZENC_Init(FOC_ABZENC_t *enc, uint32_t period, uint32_t pole_pairs);
 void FOC_ABZENC_Clear(FOC_ABZENC_t *enc);
 
 float FOC_ABZENC_Angle_Calc(FOC_ABZENC_t *enc);
-float FOC_ABZENC_Speed_Calc_T(FOC_ABZENC_t *enc, float t);
 float FOC_ABZENC_Speed_Calc_M(FOC_ABZENC_t *enc, float t);
 
 

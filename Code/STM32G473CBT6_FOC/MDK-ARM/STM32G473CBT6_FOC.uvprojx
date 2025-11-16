@@ -340,7 +340,7 @@
               <MiscControls></MiscControls>
               <Define>USE_HAL_DRIVER,STM32G473xx</Define>
               <Undefine></Undefine>
-              <IncludePath>../Core/Inc;../Drivers/STM32G4xx_HAL_Driver/Inc;../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy;../Drivers/CMSIS/Device/ST/STM32G4xx/Include;../Drivers/CMSIS/Include;./other_file/system_m4;./other_file/bsp;./other_file/usb/USB_APP;./other_file/usb/STM32_USB_Device_Library/Class/CDC/Inc;./other_file/usb/STM32_USB_Device_Library/Core/Inc;./other_file/foc;./other_file/dsp_m4/Include;./other_file/DEBUG;.\other_file\lwrb</IncludePath>
+              <IncludePath>../Core/Inc;../Drivers/STM32G4xx_HAL_Driver/Inc;../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy;../Drivers/CMSIS/Device/ST/STM32G4xx/Include;../Drivers/CMSIS/Include;./other_file/system_m4;./other_file/bsp;./other_file/usb/USB_APP;./other_file/usb/STM32_USB_Device_Library/Class/CDC/Inc;./other_file/usb/STM32_USB_Device_Library/Core/Inc;./other_file/foc;./other_file/dsp_m4/Include;./other_file/DEBUG;.\other_file\lwrb;.\other_file\letter-shell</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -839,6 +839,36 @@
               <FileName>lwrb.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\other_file\lwrb\lwrb.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>letter-shell</GroupName>
+          <Files>
+            <File>
+              <FileName>shell.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\other_file\letter-shell\shell.c</FilePath>
+            </File>
+            <File>
+              <FileName>shell_cmd_list.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\other_file\letter-shell\shell_cmd_list.c</FilePath>
+            </File>
+            <File>
+              <FileName>shell_companion.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\other_file\letter-shell\shell_companion.c</FilePath>
+            </File>
+            <File>
+              <FileName>shell_ext.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\other_file\letter-shell\shell_ext.c</FilePath>
+            </File>
+            <File>
+              <FileName>shell_port.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\other_file\letter-shell\shell_port.c</FilePath>
             </File>
           </Files>
         </Group>

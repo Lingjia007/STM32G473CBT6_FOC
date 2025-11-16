@@ -67,6 +67,11 @@
 "stm32g473cbt6_foc\foc_vbus.o"
 "stm32g473cbt6_foc\foc_abzenc.o"
 "stm32g473cbt6_foc\lwrb.o"
+"stm32g473cbt6_foc\shell.o"
+"stm32g473cbt6_foc\shell_cmd_list.o"
+"stm32g473cbt6_foc\shell_companion.o"
+"stm32g473cbt6_foc\shell_ext.o"
+"stm32g473cbt6_foc\shell_port.o"
 --strict --scatter "STM32G473CBT6_FOC\STM32G473CBT6_FOC.sct"
 --summary_stderr --info summarysizes --map --load_addr_map_info --xref --callgraph --symbols
 --info sizes --info totals --info unused --info veneers

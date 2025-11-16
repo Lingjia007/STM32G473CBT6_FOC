@@ -63,7 +63,3 @@ stm32g473cbt6_foc\foc_motor.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal
 stm32g473cbt6_foc\foc_motor.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart.h
 stm32g473cbt6_foc\foc_motor.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart_ex.h
 stm32g473cbt6_foc\foc_motor.o: ../Drivers/CMSIS/Include/core_cm4.h
-stm32g473cbt6_foc\foc_motor.o: ./other_file/system_m4/my_usart.h
-stm32g473cbt6_foc\foc_motor.o: ../Core/Inc/usart.h
-stm32g473cbt6_foc\foc_motor.o: ../Core/Inc/main.h
-stm32g473cbt6_foc\foc_motor.o: .\other_file\lwrb\lwrb.h

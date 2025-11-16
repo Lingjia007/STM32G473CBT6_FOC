@@ -23,7 +23,7 @@
  */
 #include "my_usart.h"
 #include "sys.h"
-
+#include "shell_port.h"
 #include "usart.h"
 
 /******************************************************************************************/
@@ -72,10 +72,9 @@ FILE __stdout;
 /* 重定义fputc函数, printf函数最终会通过调用fputc输出字符串到串口 */
 int fputc(int ch, FILE *f)
 {
-    while ((USART1->ISR & 0X40) == 0)
-        ; /* 等待上一个字符发送完成 */
-
-    USART1->TDR = (uint8_t)ch; /* 将要发送的字符 ch 写入到TDR寄存器 */
+    char c = (char)ch;
+    lwrb_write(&usart1_tx_rb, &c, 1); // 写入环形缓冲区
+    usart1_start_tx_dma_transfer();   // 启动传输
     return ch;
 }
 #endif
@@ -102,14 +101,24 @@ void usart1_init(uint32_t baudrate)
 #define ARRAY_LEN(x) (sizeof(x) / sizeof((x)[0]))
 
 /**
+ * \brief           Ring buffer instance for RX data
+ */
+lwrb_t usart1_rx_rb;
+
+/**
  * \brief           Ring buffer instance for TX data
  */
 lwrb_t usart1_tx_rb;
 
 /**
+ * \brief           Ring buffer data array for RX DMA
+ */
+uint8_t usart1_rx_rb_data[256];
+
+/**
  * \brief           Ring buffer data array for TX DMA
  */
-uint8_t usart1_tx_rb_data[256];
+uint8_t usart1_tx_rb_data[1024];
 
 /**
  * \brief           Length of currently active TX DMA transfer
@@ -262,8 +271,7 @@ usart1_start_tx_dma_transfer(void)
  */
 void usart1_process_data(const void *data, size_t len)
 {
-    lwrb_write(&usart1_tx_rb, data, len); /* Write data to TX buffer for loopback */
-    usart1_start_tx_dma_transfer();       /* Then try to start transfer */
+    lwrb_write(&usart1_rx_rb, data, len); /* Write data to TX buffer for loopback */
 }
 
 /**
@@ -294,6 +302,7 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
         else if (rxEventType == HAL_UART_RXEVENT_IDLE) /* Check for IDLE line interrupt */
         {
             usart1_rx_check();
+            shellTask(&shell);
         }
 
         /* Restart DMA transfer */

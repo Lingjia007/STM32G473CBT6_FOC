@@ -84,37 +84,15 @@ int FOC_CURRENT_OffsetCalc(FOC_CURRENT_t *foc_cur)
 
         if (fabsf(foc_cur->ad_offset.b) > 100 || fabsf(foc_cur->ad_offset.a) > 100)
         {
-            uint8_t buffer[128];
-
-            int offset = 0;
-            offset += snprintf((char *)buffer + offset, sizeof(buffer) - offset,
-                               "ad_offset A: %d\r\n", (int)foc_cur->ad_offset.a);
-            offset += snprintf((char *)buffer + offset, sizeof(buffer) - offset,
-                               "ad_offset B: %d\r\n", (int)foc_cur->ad_offset.b);
-            offset += snprintf((char *)buffer + offset, sizeof(buffer) - offset,
-                               "ad_offset C: %d\r\n", (int)foc_cur->ad_offset.c);
-
-            if (fabsf(foc_cur->ad_offset.b) > 100 || fabsf(foc_cur->ad_offset.a) > 100)
-            {
-                offset += snprintf((char *)buffer + offset, sizeof(buffer) - offset,
-                                   "ADC Current sensor bias abnormality!\r\n");
-            }
-            usart1_send_string((const char *)buffer);
+            HAL_UART_Transmit(&huart1, (const uint8_t *)("[Error] ADC Current sensor bias abnormality!\r\n"), 47, HAL_MAX_DELAY);
             while (1)
                 ;
         }
         else
         {
-            uint8_t buffer[128];
-
-            // 合并所有相的数据到一个字符串
-            snprintf((char *)buffer, sizeof(buffer),
-                     "ad_offset A: %d\r\nad_offset B: %d\r\nad_offset C: %d\r\n",
-                     (int)foc_cur->ad_offset.a,
-                     (int)foc_cur->ad_offset.b,
-                     (int)foc_cur->ad_offset.c);
-
-            usart1_send_string((const char *)buffer);
+            printf("ad_offset A: %d\r\n", (int)foc_cur->ad_offset.a);
+            printf("ad_offset B: %d\r\n", (int)foc_cur->ad_offset.b);
+            printf("ad_offset C: %d\r\n", (int)foc_cur->ad_offset.c);
         }
 
         return 0;

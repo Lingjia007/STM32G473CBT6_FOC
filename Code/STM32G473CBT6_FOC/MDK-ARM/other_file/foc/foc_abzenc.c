@@ -82,26 +82,6 @@ float FOC_ABZENC_Angle_Calc(FOC_ABZENC_t *enc)
 }   
 
 
-/**
- * @brief T法计算速度
- * 
- * @param enc 
- * @param t 该函数的调用周期: 单位s
- * @return float 返回速度
- */
-float FOC_ABZENC_Speed_Calc_T(FOC_ABZENC_t *enc, float t)
-{
-    /*T法计算一圈一个脉冲，低速时计算不准*/
-    float speed = 0;
-    int32_t over_count = enc->over_count;
-    enc->over_count = 0;
-
-    speed = (float)over_count / t *60.0f;
-    enc->speed.AvrMecSpeed = speed;
-
-    return speed;
-}
-
 
 /**
  * @brief M法计算速度
@@ -155,7 +135,7 @@ float FOC_ABZENC_Speed_Calc_M(FOC_ABZENC_t *enc, float t)
     return speed;
 }
 
-/**/
+
 
 
 

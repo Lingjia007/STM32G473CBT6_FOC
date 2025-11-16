@@ -45,3 +45,7 @@ stm32g473cbt6_foc\my_usart.o: ../Core/Inc/usart.h
 stm32g473cbt6_foc\my_usart.o: ../Core/Inc/main.h
 stm32g473cbt6_foc\my_usart.o: .\other_file\lwrb\lwrb.h
 stm32g473cbt6_foc\my_usart.o: C:\Keil_v5\ARM\ARM_Compiler_5.06u7\Bin\..\include\string.h
+stm32g473cbt6_foc\my_usart.o: .\other_file\letter-shell\shell_port.h
+stm32g473cbt6_foc\my_usart.o: .\other_file\letter-shell\shell.h
+stm32g473cbt6_foc\my_usart.o: .\other_file\letter-shell\shell_cfg.h
+stm32g473cbt6_foc\my_usart.o: .\other_file\letter-shell\shell_cfg_user.h

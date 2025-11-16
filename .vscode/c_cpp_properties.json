@@ -20,7 +20,8 @@
                 "Code/STM32G473CBT6_FOC/MDK-ARM/other_file/foc",
                 "Code/STM32G473CBT6_FOC/MDK-ARM/other_file/dsp_m4/Include",
                 "Code/STM32G473CBT6_FOC/MDK-ARM/other_file/DEBUG",
-                "Code/STM32G473CBT6_FOC/MDK-ARM/other_file/lwrb"
+                "Code/STM32G473CBT6_FOC/MDK-ARM/other_file/lwrb",
+                "Code/STM32G473CBT6_FOC/MDK-ARM/other_file/letter-shell"
             ],
             "defines": [
                 "USE_HAL_DRIVER",

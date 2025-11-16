@@ -29,7 +29,6 @@
 #include "my_usart.h"
 #include "delay.h"
 #include "usbd_cdc.h"
-#include "my_usart.h"
 
 /* USB连接状态
  * 0,没有连接;
@@ -92,12 +91,12 @@ void HAL_PCD_ResetCallback(PCD_HandleTypeDef *hpcd)
     switch (hpcd->Init.speed)
     {
     case PCD_SPEED_FULL:
-        usart1_send_string("USB Device Library  [FS]\r\n");
+        printf("USB Device Library  [FS]\r\n");
         speed = USBD_SPEED_FULL;
         break;
 
     default:
-        usart1_send_string("USB Device Library  [FS?]\r\n");
+        printf("USB Device Library  [FS?]\r\n");
         speed = USBD_SPEED_FULL;
         break;
     }
@@ -111,7 +110,7 @@ void HAL_PCD_ResetCallback(PCD_HandleTypeDef *hpcd)
 void HAL_PCD_SuspendCallback(PCD_HandleTypeDef *hpcd)
 {
     g_device_state = 0;
-    usart1_send_string("Device In suspend mode.\r\n");
+    printf("USB Device In Suspend Mode.\r\n");
     USBD_LL_Suspend((USBD_HandleTypeDef *)hpcd->pData);
 
     if (hpcd->Init.low_power_enable)
@@ -122,7 +121,7 @@ void HAL_PCD_SuspendCallback(PCD_HandleTypeDef *hpcd)
 
 void HAL_PCD_ResumeCallback(PCD_HandleTypeDef *hpcd)
 {
-    usart1_send_string("Device Resumed\r\n");
+    printf("USB Device Resumed.\r\n");
     if (hpcd->Init.low_power_enable)
     {
         /* Reset SLEEPDEEP bit of Cortex System Control Register. */
@@ -158,7 +157,7 @@ void HAL_PCD_ISOINIncompleteCallback(PCD_HandleTypeDef *hpcd, uint8_t epnum)
 void HAL_PCD_ConnectCallback(PCD_HandleTypeDef *hpcd)
 {
     g_device_state = 1;
-    usart1_send_string("USB Device Connected\r\n");
+    printf("USB Device Connected.\r\n");
     USBD_LL_DevConnected((USBD_HandleTypeDef *)hpcd->pData);
 }
 
@@ -170,7 +169,7 @@ void HAL_PCD_ConnectCallback(PCD_HandleTypeDef *hpcd)
 void HAL_PCD_DisconnectCallback(PCD_HandleTypeDef *hpcd)
 {
     g_device_state = 0;
-    usart1_send_string("USB Device Disconnected.\r\n");
+    printf("USB Device Disconnected.\r\n");
     USBD_LL_DevDisconnected((USBD_HandleTypeDef *)hpcd->pData);
 }
 
